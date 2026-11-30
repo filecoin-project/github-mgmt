@@ -145,6 +145,7 @@ members:
     - maciejwitowski
     - macro-ss
     - marco-storswift
+    - marek-foss-neti
     - Markuu-s
     - masih
     - masterjedy
@@ -4974,6 +4975,7 @@ teams:
         - kkarrancsu
         - macro-ss
         - marco-storswift
+        - marek-foss-neti
         - Stebalien
   actors-maintainers:
     create_default_maintainer: false
@@ -5547,6 +5549,7 @@ teams:
         - Kubuxu
       member:
         - cryptonemo
+        - marek-foss-neti
         - nicola
         - rvagg
         - vmx
