@@ -140,6 +140,7 @@ members:
     - LexLuthr
     - LinZexiao
     - lksbrssr
+    - llogiq
     - Lord-Bach
     - lucaniz
     - maciejwitowski
@@ -5269,6 +5270,7 @@ teams:
       member:
         - akaladarshi
         - EclesioMeloJunior
+        - llogiq
   foundation:
     create_default_maintainer: false
     members:
