@@ -5258,6 +5258,7 @@ teams:
         - jsoares
         - lanzafame
         - momack2
+        - rvagg
         - TippyFlitsUK
   Forest:
     create_default_maintainer: false
@@ -5422,6 +5423,7 @@ teams:
         - nonsense
         - raulk
         - rjan90
+        - rvagg
         - snissn
         - Stebalien
         - tediou5
@@ -5526,6 +5528,7 @@ teams:
         - cryptonemo
         - marek-foss-neti
         - nicola
+        - rvagg
         - vmx
         - ZenGround0
   proofs-crate-owners:
