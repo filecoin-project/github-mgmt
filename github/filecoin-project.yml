@@ -508,7 +508,6 @@ repositories:
     collaborators:
       admin:
         - LexLuthr
-        - rvagg
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -530,7 +529,6 @@ repositories:
     collaborators:
       admin:
         - LexLuthr
-        - rvagg
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -848,7 +846,6 @@ repositories:
         - frrist
         - Kubuxu
         - rjan90
-        - rvagg
         - strahe
         - wjmelements
       triage:
@@ -935,7 +932,6 @@ repositories:
         - davidd8
         - dkkapur
         - gammazero
-        - rvagg
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -1680,7 +1676,6 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - rvagg
         - SgtPooki
       maintain:
         - rjan90
@@ -2511,7 +2506,6 @@ repositories:
     archived: false
     collaborators:
       push:
-        - rvagg
         - web3-bot
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -2794,7 +2788,6 @@ repositories:
     archived: false
     collaborators:
       push:
-        - rvagg
         - web3-bot
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -2816,9 +2809,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - rvagg
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2857,8 +2847,6 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      admin:
-        - rvagg
       push:
         - web3-bot
     has_discussions: false
@@ -2875,8 +2863,6 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      admin:
-        - rvagg
       push:
         - web3-bot
     has_discussions: false
@@ -3229,7 +3215,6 @@ repositories:
     collaborators:
       admin:
         - hannahhoward
-        - rvagg
       maintain:
         - parkan
       push:
@@ -3407,7 +3392,6 @@ repositories:
         - ognots
       maintain:
         - LexLuthr
-        - rvagg
       pull:
         - turinglabsorg
       push:
@@ -4014,8 +3998,6 @@ repositories:
       admin:
         - BigLep
         - wjmelements
-      maintain:
-        - rvagg
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -4522,7 +4504,6 @@ repositories:
       admin:
         - irenegia
         - rjan90
-        - rvagg
         - wjmelements
       pull:
         - decentramike
@@ -5075,7 +5056,6 @@ teams:
         - hannahhoward
         - LexLuthr
         - nonsense
-        - rvagg
   boost-maintainers:
     create_default_maintainer: false
     members:
@@ -5264,7 +5244,6 @@ teams:
         - momack2
         - nicola
         - rjan90
-        - rvagg
         - SgtPooki
         - wjmelements
         - ZenGround0
@@ -5326,7 +5305,6 @@ teams:
       member:
         - LesnyRumcajs
         - rjan90
-        - rvagg
   fvm-team:
     create_default_maintainer: false
     members:
@@ -5463,7 +5441,6 @@ teams:
         - Kubuxu
         - LexLuthr
         - rjan90
-        - rvagg
         - snadrus
         - TippyFlitsUK
         - wjmelements
@@ -5564,7 +5541,6 @@ teams:
         - Kubuxu
         - LesnyRumcajs
         - rjan90
-        - rvagg
         - ZenGround0
   research:
     create_default_maintainer: false
@@ -5672,7 +5648,6 @@ teams:
         - mishmosh
         - momack2
         - rjan90
-        - rvagg
         - snadrus
         - TippyFlitsUK
         - trruckerfling
