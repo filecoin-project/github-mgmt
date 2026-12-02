@@ -97,8 +97,7 @@ Run the `Sync` workflow from `master` using **Actions → Sync → Run workflow*
 
 ### ...upgrade GitHub Management?
 
-- Run `Upgrade` GitHub Action workflow
-- Merge the pull request that the workflow created once the `Comment` check passes and you verify the plan posted as a comment - *the plan should not contain any changes*
+Use the [reviewed PR process for upstream upgrades](INFRA_ADMIN.md#upgrade-from-upstream).
 
 ### ...remove resources from GitHub Management state?
 
