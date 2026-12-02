@@ -373,6 +373,9 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
+    collaborators:
+      push:
+        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -529,6 +532,8 @@ repositories:
     collaborators:
       admin:
         - LexLuthr
+      push:
+        - beck-8
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -591,6 +596,7 @@ repositories:
     archived: false
     collaborators:
       push:
+        - beck-8
         - web3-bot
       triage:
         - irenegia
@@ -1541,6 +1547,8 @@ repositories:
       admin:
         - LexLuthr
         - snadrus
+      push:
+        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3425,6 +3433,8 @@ repositories:
     collaborators:
       pull:
         - LesnyRumcajs
+      push:
+        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3472,6 +3482,8 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
+      push:
+        - beck-8
       triage:
         - ribasushi # Independent contributor active on various Lotus issues.  Now can assign labels and leave reviews.
     has_discussions: true
@@ -4184,6 +4196,9 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
+    collaborators:
+      push:
+        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -4210,6 +4225,9 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
+    collaborators:
+      push:
+        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -4228,6 +4246,9 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
+    collaborators:
+      push:
+        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
