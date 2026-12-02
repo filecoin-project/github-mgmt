@@ -140,7 +140,6 @@ members:
     - LexLuthr
     - LinZexiao
     - lksbrssr
-    - llogiq
     - Lord-Bach
     - lucaniz
     - maciejwitowski
@@ -1589,6 +1588,7 @@ repositories:
         - bobbyslife
         - gayatrigt
         - matthendrian
+        - mpal0208
         - TippyFlitsUK
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1981,6 +1981,7 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - jennijuju
         - Kubuxu
         - rjan90
@@ -5270,7 +5271,6 @@ teams:
       member:
         - akaladarshi
         - EclesioMeloJunior
-        - llogiq
   foundation:
     create_default_maintainer: false
     members:
