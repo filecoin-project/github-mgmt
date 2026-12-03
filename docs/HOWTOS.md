@@ -91,9 +91,7 @@ I push my changes to a new branch and create a PR. An admin reviews the PR and m
 
 ### ...synchronize GitHub Management with GitHub?
 
-Run the `Sync` workflow from `master` using **Actions → Sync → Run workflow**.
-
-`Sync` imports the current GitHub configuration into the filecoin-project Terraform state in S3 and force-pushes the updated YAML to `master`.
+`Sync` imports the current GitHub configuration into the filecoin-project Terraform state in S3 and force-pushes the updated YAML to `master`. Follow [Sync from GitHub](INFRA_ADMIN.md#sync-from-github) in the admin guide to run it.
 
 ### ...upgrade GitHub Management?
 

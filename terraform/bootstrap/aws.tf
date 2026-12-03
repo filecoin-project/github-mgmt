@@ -7,6 +7,14 @@ terraform {
   }
 
   required_version = "~> 1.12.0"
+
+  # The bucket below must exist before this backend can be used.
+  backend "s3" {
+    region       = "us-east-1"
+    bucket       = "filoz-github-mgmt-filecoin-project"
+    key          = "bootstrap/terraform.tfstate"
+    use_lockfile = true
+  }
 }
 
 provider "aws" {
