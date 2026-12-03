@@ -14,9 +14,10 @@
 filecoin-project uses a versioned S3 bucket for Terraform state and [S3 lock files](https://developer.hashicorp.com/terraform/language/backend/s3#enabling-s3-state-locking). GitHub Actions uses [OIDC](https://docs.github.com/en/actions/how-tos/secure-your-work/security-harden-deployments/oidc-in-aws) to assume one of two IAM roles.
 
 - [ ] Use the [bootstrap Terraform configuration](../terraform/bootstrap/aws.tf) to manage the bucket and roles in the FilOz AWS account. The account already has the GitHub Actions OIDC provider.
-- [ ] Keep the bootstrap Terraform state in secure storage and use that state for subsequent changes to the bucket and roles.
+- [ ] The bootstrap stores its state at `bootstrap/terraform.tfstate`. To create a new bucket, temporarily comment out the `backend "s3"` block in [aws.tf](../terraform/bootstrap/aws.tf), run `terraform init` and `terraform apply` in `terraform/bootstrap` with local state, then restore the block.
+- [ ] To migrate an existing local state, confirm the S3 state key is empty. With an MFA-backed AWS session, keep a private backup, place `terraform.tfstate` in `terraform/bootstrap/`, and run `terraform -chdir=terraform/bootstrap init -migrate-state`. From a fresh checkout of the same revision, run `init` and `plan` in `terraform/bootstrap`. Keep the backup until the plan reports **No changes**. [Terraform backend migration](https://developer.hashicorp.com/terraform/cli/commands/init#backend-initialization)
 - [ ] If you change the backend, keep [terraform/terraform_override.tf](../terraform/terraform_override.tf), the IAM policies, and the workflow role ARNs in sync.
-- [ ] Restrict the GitHub Actions `write` and `push` environments to `master`. The read-only role trusts the `read` environment, and the read-write role trusts the `write` environment. Sync requests a four-hour read-write session so the initial organization import can run beyond the default hour.
+- [ ] Restrict the GitHub Actions `write` and `push` environments to `master`. The read-only role trusts the `read` environment, and the read-write role trusts the `write` environment. Sync requests a four-hour read-write session for large imports.
 
 ## GitHub App
 
@@ -47,8 +48,8 @@ filecoin-project uses a versioned S3 bucket for Terraform state and [S3 lock fil
 
 ## GitHub Actions Environments and Secrets
 
-- [ ] Create GitHub Actions environments named `read`, `write`, and `push`, and configure protection rules such as required reviewers. Workflows that read organization state reference `read`; workflows that write organization state reference `write`; workflows that push generated changes to the GitHub Management repository reference `push`.
-- [ ] [Create encrypted secrets](https://docs.github.com/en/actions/security-guides/encrypted-secrets#creating-encrypted-secrets-for-an-organization) for the GitHub organization and allow the repository to access them (\*replace `$GITHUB_ORGANIZATION_NAME` with the GitHub organization name) - *these secrets are read by the GitHub Action workflows*
+- [ ] Create GitHub Actions environments named `read`, `write`, and `push`. Restrict `write` and `push` to the `master` branch. See the [environment and job mapping](INFRA_ADMIN.md#github-actions-environments).
+- [ ] Create the GitHub App credentials as environment secrets. Add the `RO_GITHUB_APP_*` secrets to `read` and `push`, and the `RW_GITHUB_APP_*` secrets to `write` and `push`.
     - [ ] Go to `https://github.com/organizations/$GITHUB_ORGANIZATION_NAME/settings/apps/$GITHUB_APP_NAME` and copy the `App ID`
        - [ ] `RO_GITHUB_APP_ID`
        - [ ] `RW_GITHUB_APP_ID`
@@ -63,7 +64,7 @@ filecoin-project uses a versioned S3 bucket for Terraform state and [S3 lock fil
 
 *NOTE*: Advanced users might want to modify the resource types and their arguments/attributes managed by GitHub Management at this stage.
 
-*NOTE*: You can manage more than one organization from a single GitHub Management repository. To do so create more YAMLs under `github` directory. Remember to set up secrets for all your organizations.
+This deployment manages the `filecoin-project` Terraform workspace. The bootstrap IAM policies scope state access to that workspace and the backend's default key.
 
 - [ ] [Clone the repository](https://docs.github.com/en/repositories/creating-and-managing-repositories/cloning-a-repository)
 - [ ] Replace placeholder strings in the clone - *the repository needs to be customised for the specific organization it is supposed to manage*
@@ -74,7 +75,7 @@ filecoin-project uses a versioned S3 bucket for Terraform state and [S3 lock fil
 
 ## GitHub Management Sync Flow
 
-- [ ] Follow [How to synchronize GitHub Management with GitHub?](HOWTOS.md#synchronize-github-management-with-github) to commit the terraform lock and initialize terraform state
+- [ ] Follow [How to synchronize GitHub Management with GitHub?](HOWTOS.md#synchronize-github-management-with-github) to initialize the filecoin-project workspace state
 
 ## GitHub Management Repository Protections
 
@@ -89,7 +90,7 @@ filecoin-project uses a versioned S3 bucket for Terraform state and [S3 lock fil
    - [ ] If the repository is public, [require approval for all outside collaborators](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#configuring-required-approval-for-workflows-from-public-forks)
    - [ ] If the repository is private, [disable sending write tokens or secrets to workflows from fork pull requests](https://docs.github.com/en/repositories/managing-your-repositorys-settings-and-features/enabling-features-for-your-repository/managing-github-actions-settings-for-a-repository#enabling-workflows-for-private-repository-forks)
 - [ ] Pull remote changes to the default branch
-- [ ] Enable required PRs, peer reviews, status checks and branch up-to-date check on the repository by making sure [github/$ORGANIZATION_NAME.yml](github/$ORGANIZATION_NAME.yml) contains the following entry:
+- [ ] Enable required PRs, peer reviews, status checks and branch up-to-date check on the repository by making sure `github/$ORGANIZATION_NAME.yml` contains the following entry:
     ```yaml
     repositories:
       $GITHUB_MGMT_REPOSITORY_NAME:
