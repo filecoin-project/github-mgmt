@@ -365,6 +365,24 @@ repositories:
     web_commit_signoff_required: false
   batching-snarks:
     archived: true
+  bellpepper:
+    advanced_security: false
+    allow_update_branch: true
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    teams:
+      admin:
+        - proofs-crate-owners
+      push:
+        - proofs-contributors
+    visibility: public
+    web_commit_signoff_required: false
   bellperson-gadgets:
     archived: true
   bellperson-private:
@@ -458,7 +476,7 @@ repositories:
     teams:
       admin:
         - proofs-crate-owners
-      maintain:
+      push:
         - proofs-contributors
     visibility: public
     web_commit_signoff_required: false
@@ -1056,7 +1074,7 @@ repositories:
     teams:
       admin:
         - proofs-crate-owners
-      maintain:
+      push:
         - proofs-contributors
     visibility: public
     web_commit_signoff_required: false
@@ -2354,13 +2372,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - magik6k
-      maintain:
-        - arajasek
-      push:
-        - Jacarte
     files:
       .github/dependabot.yml:
         content: |
@@ -3456,9 +3467,9 @@ repositories:
     collaborators:
       push:
         - beck-8
+        - cortze
         - parthshah1
       triage:
-        - cortze
         - dennis-tra
         - yiannisbot
     has_discussions: false
@@ -3639,6 +3650,8 @@ repositories:
         - relotnek
       maintain:
         - jameskurz-filecoin
+      pull:
+        - ThatGuyLLC
       push:
         - irenegia
         - jnthnvctr
@@ -3726,8 +3739,6 @@ repositories:
         - website
     visibility: private
     web_commit_signoff_required: false
-  orient:
-    archived: true
   painpoints-private:
     advanced_security: false
     allow_update_branch: false
@@ -4182,7 +4193,7 @@ repositories:
     teams:
       admin:
         - proofs-crate-owners
-      maintain:
+      push:
         - proofs-contributors
     visibility: public
     web_commit_signoff_required: false
@@ -4238,7 +4249,7 @@ repositories:
     teams:
       admin:
         - proofs-crate-owners
-      maintain:
+      push:
         - proofs-contributors
     visibility: public
     web_commit_signoff_required: false
@@ -4256,6 +4267,24 @@ repositories:
     secret_scanning: true
     squash_merge_commit_message: COMMIT_MESSAGES
     squash_merge_commit_title: PR_TITLE
+    teams:
+      admin:
+        - proofs-crate-owners
+      push:
+        - proofs-contributors
+    visibility: public
+    web_commit_signoff_required: false
+  rust-neptune:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: true
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
     teams:
       admin:
         - proofs-crate-owners
