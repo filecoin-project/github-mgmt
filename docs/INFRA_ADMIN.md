@@ -25,7 +25,7 @@ The [read-only App](https://github.com/organizations/filecoin-project/settings/a
 
 | Environment | Allowed branches | GitHub App secrets | AWS access | Jobs |
 | --- | --- | --- | --- | --- |
-| [`read`][read] | Any | `RO_GITHUB_APP_*` | Read-only role for Plan, Comment, and Fix | [Plan] (`plan`, `comment`), [Fix] (`fix`), [Apply] (`prepare`) |
+| [`read`][read] | Any | `RO_GITHUB_APP_*` | Read-only role for classification, Plan, Comment, Fix, and Access Report | [Plan] (`classify`, non-destructive `plan`, `comment`), [Fix] (`fix`), [Apply] (`prepare`, `classify`), Access Report, Update Members draft runs |
 | [`write`][write] | `master` | `RW_GITHUB_APP_*` | Read-write role for Apply, Sync, and Clean | [Apply] (`apply`), [Sync] (`sync`), [Clean], [Labels] |
 | [`push`][push] | `master` | `RW_GITHUB_APP_*`, and `RO_GITHUB_APP_*` for [Clean Up] | None | [Sync] (`push`), [Fix] (`push`), [Update], [Clean Up] |
 
@@ -41,7 +41,7 @@ The App secrets exist only in these environments, so a job without `environment:
 
 - Review the full plan from [Plan] before merging. For a long plan, open **Plan → Comment → Show terraform plans**. After merge, check that the **Terraform Apply** step of [Apply] succeeded and verify the result in GitHub.
 - Wait for [Apply] and [Update] to finish before merging the next PR. [Update] attempts to refresh eligible PR branches. Refresh any skipped or conflicting branch and review its new plan. [Apply] stops if the merged commit's plan differs from the reviewed plan.
-- github-mgmt can't remove organization members or delete repositories: `prevent_destroy` blocks both ([Terraform resources](../terraform/resources.tf)). Removing a member or deleting a repository can't be cleanly undone, so a deleted YAML line or a typo must not be able to do it. An org owner does it in GitHub instead; see [Remove a member from filecoin-project](#remove-a-member-from-filecoin-project). For a repository, prefer archiving; if it must be deleted, an org owner deletes it in GitHub and a maintainer runs [Sync]. Normal PRs can remove team memberships and direct collaborator grants.
+- By default, `prevent_destroy` blocks organization member and repository deletion ([Terraform resources](../terraform/resources.tf)). The upgraded workflows route these changes to separate allow-destroy environments, which require explicit administrator enablement; see [Guarded destruction and member conversion](#guarded-destruction-and-member-conversion). Until that policy change is approved, keep using [Remove a member from filecoin-project](#remove-a-member-from-filecoin-project). For a repository, prefer archiving; if it must be deleted, an org owner deletes it in GitHub and a maintainer runs [Sync]. Normal PRs can remove team memberships and direct collaborator grants.
 - GitHub prevents changes to collaborators and teams on archived repositories. The YAML for an archived repository is reduced to `archived: true`, and Terraform uses the existing state for its grants. To change a grant, unarchive the repository in one PR and check that [Apply] succeeded and the grants are back in the YAML, then change the grant in a separate PR. Re-archive after the access change has applied if the repository should stay archived. [GitHub archive behavior](https://docs.github.com/en/repositories/archiving-a-github-repository/archiving-repositories) · [Terraform locals](../terraform/locals.tf) · [Fix logic](../scripts/src/actions/shared/toggle-archived-repos.ts)
 - Some settings can't be changed through github-mgmt. [Terraform overrides](../terraform/resources_override.tf) tell Terraform to ignore changes to them on existing teams, repositories and branch protections, so editing them in the YAML has no effect, and [Sync] leaves them out of the YAML. Change them in GitHub instead. Examples: a team's description, parent team and privacy; a repository's description, topics, homepage, default branch, the four allow-merge toggles, and issues, projects, wiki and Pages settings. The override file is the full list.
 
@@ -56,6 +56,21 @@ An org owner could simply remove the person in GitHub and run [Sync]. We use a P
 3. A filecoin-project org owner selects the member on the [People](https://github.com/orgs/filecoin-project/people) page, chooses **Remove from organization**, and confirms the removal. Capture a screenshot confirming the removal. [GitHub member removal](https://docs.github.com/en/organizations/managing-membership-in-your-organization/removing-a-member-from-your-organization)
 4. A maintainer runs [Sync](#sync-from-github) from `master`. Check that the **Sync (filecoin-project)** and **Push** jobs succeed and that the member no longer appears in `github/filecoin-project.yml`.
 5. The organization owner posts the screenshot and the Sync run link in the original PR. [Example removal](https://github.com/filecoin-project/github-mgmt/pull/66)
+
+## Guarded destruction and member conversion
+
+This upgrade includes upstream guarded Plan/Apply and a manual member-to-outside-collaborator conversion workflow, but does not enable them in GitHub or change the bootstrap role trust. The existing owner-driven removal procedure remains the default. Classification summaries explain why a guarded environment is requested before its approval.
+
+Before enabling these operations, organization administrators must approve the policy change and:
+
+1. Configure `read-allow-destroy` and `write-allow-destroy` with required reviewers, no self-review, restricted deployment branches (`master`), and no administrator bypass where available. Set the environment variable `ALLOW_DESTROY=true` only after protections are in place.
+2. Provide `RO_GITHUB_APP_*` in `read-allow-destroy` and `RW_GITHUB_APP_*` in `write-allow-destroy`. Manual conversion requires Members write permission and immediately changes GitHub.
+3. Update and apply the bootstrap trust policy separately using an administrator AWS session: allow the exact subject `repo:filecoin-project/github-mgmt:environment:read-allow-destroy` on the existing read-only role, and `repo:filecoin-project/github-mgmt:environment:write-allow-destroy` on the existing read-write role. Keep existing subjects and state-object restrictions; do not broaden trust to arbitrary environments. Without this, guarded Terraform jobs cannot assume the roles.
+4. Test with a controlled change before routine use. The normal PR Plan executes base-branch code, so it does not validate the upgraded workflow implementation before merge.
+
+Membership removal retaining team membership or direct private repository access fails both Plan and Apply. Only after resolving those errors does retained public access produce a Plan warning and Apply block, with a copyable username list for the manual conversion workflow. Follow [conversion, Sync, and replanning](HOWTOS.md#convert-a-member-to-an-outside-collaborator-while-retaining-repository-access); Sync can overwrite merged but unapplied desired changes. The conversion workflow does not modify YAML or Terraform state itself.
+
+The manual Access Report workflow uses the existing `read` environment and read-only OIDC role. Update Members uses `read` for draft runs and `push` for creating draft PRs; neither path needs AWS credentials. Full Fix access reports describe the desired post-apply configuration and are linked from the access-change comment.
 
 ## Sync from GitHub
 

@@ -49,6 +49,7 @@ filecoin-project uses a versioned S3 bucket for Terraform state and [S3 lock fil
 ## GitHub Actions Environments and Secrets
 
 - [ ] Create GitHub Actions environments named `read`, `write`, and `push`. Restrict `write` and `push` to the `master` branch. See the [environment and job mapping](INFRA_ADMIN.md#github-actions-environments).
+- [ ] Before enabling guarded destruction or manual member conversion, follow the [guarded environment setup](INFRA_ADMIN.md#guarded-destruction-and-member-conversion). This upgrade does not configure environments or widen AWS trust automatically.
 - [ ] Create the GitHub App credentials as environment secrets. Add the `RO_GITHUB_APP_*` secrets to `read` and `push`, and the `RW_GITHUB_APP_*` secrets to `write` and `push`.
     - [ ] Go to `https://github.com/organizations/$GITHUB_ORGANIZATION_NAME/settings/apps/$GITHUB_APP_NAME` and copy the `App ID`
        - [ ] `RO_GITHUB_APP_ID`
@@ -76,6 +77,12 @@ This deployment manages the `filecoin-project` Terraform workspace. The bootstra
 ## GitHub Management Sync Flow
 
 - [ ] Follow [How to synchronize GitHub Management with GitHub?](HOWTOS.md#synchronize-github-management-with-github) to initialize the filecoin-project workspace state
+
+## Member Update Workflows
+
+- [ ] Membership removals retaining team membership or direct private repository access fail both Plan and Apply. After resolving those errors, for removals retaining direct public repository access, follow the [temporary outside-collaborator conversion procedure](HOWTOS.md#convert-a-member-to-an-outside-collaborator-while-retaining-repository-access). Plan warns and Apply blocks until conversion and Sync complete. The conversion workflow requires the RW GitHub App's Members write permission in the target organization and the guarded `write-allow-destroy` environment.
+- [ ] Use `Update Members` to create a draft PR that removes selected members from teams and repository collaborators in `github/$ORGANIZATION_NAME.yml`. The workflow requires either `cutoff-date` or `only`, supports `ignore` and `limit`, can retain effective public repository access by converting that access to direct public repository collaborators, and can optionally remove selected users from organization membership in the YAML config.
+- [ ] Review and merge the draft PR through the normal GitHub Management PR flow.
 
 ## GitHub Management Repository Protections
 
