@@ -86,6 +86,12 @@ Membership removal retaining team membership or direct private repository access
 
 The manual Access Report workflow uses the existing `read` environment and read-only OIDC role. Update Members uses `read` for draft runs and `push` for creating draft PRs; neither path needs AWS credentials. Full Fix access reports describe the desired post-apply configuration and are linked from the access-change comment.
 
+### Stage the alumni cleanup
+
+Once the policy in [#169](https://github.com/filecoin-project/github-mgmt/issues/169) is approved, follow the [staged cleanup procedure](HOWTOS.md#stage-an-inactive-member-cleanup-with-alumni-access). Start with `draft-run=true`, `limit=5`, the agreed cutoff, `organization-membership=keep`, `public-repo-access=remove`, and `alumni-repository=alumni`. Review the candidate artifact and verify missing activity before recording approved usernames. Allow the agreed notice period, retain sufficient owners and reviewers, and apply the team and grant changes before converting. Verify live retained access, including archived repositories, then convert the approved users and run Sync. Treat outside-collaborator cleanup and seat verification as separate reviews.
+
+For this staged path, only conversion needs `write-allow-destroy`. Configure its protection rules and environment variable `ALLOW_DESTROY=true`, and supply the RW App ID and PEM for an installation with Members write permission. **Conversion does not use AWS**, so it needs neither an AWS trust change nor `read-allow-destroy`. The separate IAM change above is only for Terraform plans/applies that destroy memberships or repositories directly.
+
 ## Sync from GitHub
 
 [Sync] is scheduled for Sundays at 00:00 UTC. For a manual run, open [Sync in Actions](https://github.com/filecoin-project/github-mgmt/actions/workflows/sync.yml) and select **Run workflow** on `master`. Leave `workspaces` blank or enter `filecoin-project`. Keep `lock=true` and `refresh=false`. This setting skips the optional pre-import refresh; [Sync] still refreshes the Terraform state after importing.

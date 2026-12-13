@@ -102,16 +102,14 @@ export class GitHub {
       // NOTE: We import these dynamically so that they can be mocked
       const {createAppAuth} = await import('@octokit/auth-app')
       const {Octokit} = await import('@octokit/rest')
-      const auth = createAppAuth({
-        appId: env.GITHUB_APP_ID,
-        privateKey: env.GITHUB_APP_PEM_FILE
-      })
-      const installationAuth = await auth({
-        type: 'installation',
-        installationId: env.GITHUB_APP_INSTALLATION_ID
-      })
       const client = new (Octokit.plugin(retry, throttling))({
-        auth: installationAuth.token,
+        // Let Octokit renew installation tokens during long activity scans.
+        authStrategy: createAppAuth,
+        auth: {
+          appId: env.GITHUB_APP_ID,
+          privateKey: env.GITHUB_APP_PEM_FILE,
+          installationId: env.GITHUB_APP_INSTALLATION_ID
+        },
         throttle: {
           onRateLimit: (
             retryAfter: number,

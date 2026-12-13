@@ -1,20 +1,169 @@
 import 'reflect-metadata'
 
 import assert from 'node:assert'
-import {describe, it} from 'node:test'
+import {describe, it, mock} from 'node:test'
+import {mkdtempSync, readFileSync, rmSync} from 'node:fs'
+import {tmpdir} from 'node:os'
+import {join} from 'node:path'
+import {GitHub} from '../../src/github.js'
 import {Config} from '../../src/yaml/config.js'
 import {
   parseCutoffDate,
   parseLimit,
   parseOrganizationMembership,
   selectMembersForUpdate,
-  updateMembersConfig
+  updateMembersConfig,
+  validateAlumniRepository,
+  candidatesNeedingReview,
+  describeMemberUpdateReport,
+  runUpdateMembers
 } from '../../src/actions/update-members.js'
 import {Member} from '../../src/resources/member.js'
 import {TeamMember} from '../../src/resources/team-member.js'
 import {RepositoryCollaborator} from '../../src/resources/repository-collaborator.js'
 
 describe('update members', () => {
+  it('adds and preserves only an alumni pull grant across repeated cleanup runs', () => {
+    const config = new Config(
+      'members:\n  member: [alice]\nrepositories:\n  alumni:\n    visibility: public\n  other:\n    visibility: public\n    collaborators:\n      admin: [alice]\n'
+    )
+    for (let i = 0; i < 2; i++) {
+      updateMembersConfig(config, ['alice'], 'remove', 'keep', 'alumni')
+      assert.deepEqual(
+        config
+          .getResources(RepositoryCollaborator)
+          .map(grant => [grant.repository, grant.username, grant.permission]),
+        [['alumni', 'alice', 'pull']]
+      )
+      assert.equal(config.getResources(Member).length, 1)
+    }
+  })
+
+  it('rejects missing, private or archived alumni repositories before mutations', () => {
+    for (const definition of [
+      '{}',
+      'visibility: private',
+      'visibility: public\n    archived: true'
+    ]) {
+      const config = new Config(
+        `members:\n  member: [alice]\nrepositories:\n  alumni:\n    ${definition}\n`
+      )
+      const before = config.toString()
+      assert.throws(
+        () =>
+          updateMembersConfig(config, ['alice'], 'remove', 'remove', 'alumni'),
+        /public, non-archived/
+      )
+      assert.equal(config.toString(), before)
+      assert.throws(() => validateAlumniRepository(config, 'missing'))
+    }
+  })
+
+  it('does not pretend to revoke explicit archived grants', () => {
+    const config = new Config(
+      'members:\n  member: [alice]\nrepositories:\n  archive:\n    archived: true\n    collaborators:\n      push: [alice]\n'
+    )
+    updateMembersConfig(config, ['alice'], 'remove', 'keep')
+    assert.equal(config.getResources(RepositoryCollaborator).length, 1)
+  })
+
+  it('requires explicit review of incomplete evidence and reports archived uncertainty', () => {
+    const audit = {
+      evidence: [],
+      gaps: ['tags unavailable'],
+      archivedAccess: [
+        {username: 'alice', repository: 'old-private', permission: 'read'}
+      ]
+    }
+    assert.deepEqual(
+      candidatesNeedingReview(['alice', 'bob'], ['ALICE'], audit),
+      ['bob']
+    )
+    const report = describeMemberUpdateReport(['alice', 'bob'], ['bob'], audit)
+    assert.match(report, /No config changes generated/)
+    assert.match(report, /old-private/)
+    assert.match(report, /not a billing\/seat audit/)
+  })
+
+  it('writes review artifacts without saving config until candidate evidence is approved', async () => {
+    const config = new Config('members:\n  member: [alice]\n')
+    const configMock = mock.method(Config, 'FromPath', () => config)
+    const saveMock = mock.method(config, 'save', () => {})
+    let inaccessibleArchive = false
+    const githubMock = mock.method(
+      GitHub,
+      'getGitHub',
+      async () =>
+        ({
+          client: {
+            repos: {listForOrg: 'inventory', listCollaborators: 'archived'},
+            pulls: {},
+            issues: {},
+            activity: {},
+            paginate: async (endpoint: string) => {
+              if (endpoint === 'archived')
+                throw Object.assign(new Error('denied'), {status: 403})
+              return inaccessibleArchive && endpoint === 'inventory'
+                ? [{name: 'archive', archived: true}]
+                : []
+            }
+          }
+        }) as unknown as GitHub
+    )
+    const dir = mkdtempSync(join(tmpdir(), 'member-audit-'))
+    const cwd = process.cwd()
+    const keys = [
+      'CUTOFF_DATE',
+      'LIMIT',
+      'IGNORE',
+      'ONLY',
+      'ALUMNI_REPOSITORY',
+      'REVIEWED_USERS',
+      'PUBLIC_REPO_ACCESS',
+      'ORGANIZATION_MEMBERSHIP'
+    ]
+    const original = Object.fromEntries(
+      keys.map(key => [key, process.env[key]])
+    )
+    try {
+      for (const key of keys) delete process.env[key]
+      Object.assign(process.env, {
+        CUTOFF_DATE: '2026-09-01',
+        PUBLIC_REPO_ACCESS: 'remove',
+        ORGANIZATION_MEMBERSHIP: 'keep'
+      })
+      process.chdir(dir)
+      await runUpdateMembers()
+      assert.equal(saveMock.mock.callCount(), 0)
+      assert.equal(
+        JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8')).blocked,
+        true
+      )
+      assert.equal(readFileSync('MEMBER_CANDIDATES.txt', 'utf8'), 'alice\n')
+      process.env.REVIEWED_USERS = 'alice'
+      await runUpdateMembers()
+      assert.equal(saveMock.mock.callCount(), 1)
+      inaccessibleArchive = true
+      process.env.ORGANIZATION_MEMBERSHIP = 'remove'
+      await runUpdateMembers()
+      assert.equal(saveMock.mock.callCount(), 1)
+      const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
+      assert.equal(report.archivedAccessComplete, false)
+      assert.equal(report.blocked, true)
+      assert.equal(config.getResources(Member).length, 1)
+    } finally {
+      process.chdir(cwd)
+      for (const key of keys) {
+        if (original[key] === undefined) delete process.env[key]
+        else process.env[key] = original[key]
+      }
+      configMock.mock.restore()
+      saveMock.mock.restore()
+      githubMock.mock.restore()
+      rmSync(dir, {recursive: true, force: true})
+    }
+  })
+
   it('requires cutoff date or only list', () => {
     const config = new Config('members:\n  member:\n    - alice\n')
 

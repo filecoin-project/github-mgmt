@@ -10,13 +10,19 @@ on:
         description: Inactive before this date (YYYY-MM-DD)
         required: false
       limit:
-        description: Remove up to this many longest-inactive members
+        description: Maximum candidates; users with no observed activity sort by login
         required: false
       ignore:
         description: Comma, space, or newline separated usernames to ignore
         required: false
       only:
         description: Comma, space, or newline separated usernames to target
+        required: false
+      alumni-repository:
+        description: Optional existing public repository to grant selected members direct read access
+        required: false
+      reviewed-users:
+        description: Usernames whose missing activity evidence you have manually checked and approved
         required: false
       public-repo-access:
         description: Whether to retain effective access to public repositories
@@ -58,23 +64,10 @@ jobs:
       GITHUB_APP_PEM_FILE: ${{ secrets.RO_GITHUB_APP_PEM_FILE }}
       TF_WORKSPACE: ${{ github.event.inputs.organization }}
     steps:
-      - name: Generate app token
-        if: github.event.inputs['draft-run'] != 'true'
-        id: token
-        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
-        with:
-          app-id: ${{ secrets.RW_GITHUB_APP_ID }}
-          private-key: ${{ secrets.RW_GITHUB_APP_PEM_FILE }}
-          owner: ${{ github.repository_owner }}
-          repositories: ${{ github.event.repository.name }}
-      - name: Checkout with app token
-        if: github.event.inputs['draft-run'] != 'true'
-        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
-        with:
-          token: ${{ steps.token.outputs.token }}
       - name: Checkout
-        if: github.event.inputs['draft-run'] == 'true'
         uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+        with:
+          persist-credentials: false
       - name: Install pnpm
         uses: pnpm/action-setup@91ab88e2619ed1f46221f0ba42d1492c02baf788 # v6.0.6
         with:
@@ -96,8 +89,28 @@ jobs:
           LIMIT: ${{ github.event.inputs.limit }}
           IGNORE: ${{ github.event.inputs.ignore }}
           ONLY: ${{ github.event.inputs.only }}
+          ALUMNI_REPOSITORY: ${{ github.event.inputs['alumni-repository'] }}
+          REVIEWED_USERS: ${{ github.event.inputs['reviewed-users'] }}
           PUBLIC_REPO_ACCESS: ${{ github.event.inputs['public-repo-access'] }}
           ORGANIZATION_MEMBERSHIP: ${{ github.event.inputs['organization-membership'] }}
+      - name: Publish candidate evidence
+        if: always()
+        run: |
+          if [[ -f MEMBER_UPDATE_REPORT.md ]]; then
+            cat MEMBER_UPDATE_REPORT.md >> "$GITHUB_STEP_SUMMARY"
+          fi
+        working-directory: scripts
+      - name: Upload candidate evidence
+        if: always()
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: member-review-${{ github.run_id }}
+          path: |
+            scripts/MEMBER_ACTIVITY.json
+            scripts/MEMBER_CANDIDATES.txt
+            scripts/MEMBER_UPDATE_REPORT.md
+          if-no-files-found: warn
+          retention-days: 14
       - name: Check if organization config was modified
         id: config-modified
         env:
@@ -120,6 +133,8 @@ jobs:
           DRAFT_RUN: ${{ github.event.inputs['draft-run'] }}
           AFFECTED_USERS: ${{ steps.update.outputs.affected-users }}
           CONFIG_MODIFIED: ${{ steps.config-modified.outputs.this }}
+          REVIEW_REQUIRED: ${{ steps.update.outputs.review-required }}
+          ALUMNI_REPOSITORY: ${{ github.event.inputs['alumni-repository'] }}
         run: |
           {
             echo '## Update members'
@@ -132,6 +147,8 @@ jobs:
             echo "- Public repo access: \`${PUBLIC_REPO_ACCESS}\`"
             echo "- Organization membership: \`${ORGANIZATION_MEMBERSHIP}\`"
             echo "- Draft run: \`${DRAFT_RUN}\`"
+            echo "- Alumni repository (direct pull): \`${ALUMNI_REPOSITORY:-not set}\`"
+            echo "- Manual review required: \`${REVIEW_REQUIRED}\`"
             echo "- Affected users: \`${AFFECTED_USERS:-none}\`"
             echo "- Config modified: \`${CONFIG_MODIFIED}\`"
             if [[ "${DRAFT_RUN}" == 'true' ]]; then
@@ -153,6 +170,20 @@ jobs:
               echo '</details>'
             fi
           } >> "$GITHUB_STEP_SUMMARY"
+      - name: Generate app token
+        if: steps.config-modified.outputs.this == 'true' && github.event.inputs['draft-run'] != 'true'
+        id: token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ secrets.RW_GITHUB_APP_ID }}
+          private-key: ${{ secrets.RW_GITHUB_APP_PEM_FILE }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
+      - name: Configure push authentication
+        if: steps.config-modified.outputs.this == 'true' && github.event.inputs['draft-run'] != 'true'
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+        run: gh auth setup-git
       - name: Configure git user
         if: steps.config-modified.outputs.this == 'true' && github.event.inputs['draft-run'] != 'true'
         env:
@@ -176,6 +207,7 @@ jobs:
           ORGANIZATION_MEMBERSHIP: ${{ github.event.inputs['organization-membership'] }}
           AFFECTED_USERS: ${{ steps.update.outputs.affected-users }}
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
+          ALUMNI_REPOSITORY: ${{ github.event.inputs['alumni-repository'] }}
         run: |
           branch="update-members-${ORGANIZATION}-${GITHUB_RUN_ID}"
           body="$(mktemp)"
@@ -190,6 +222,9 @@ jobs:
             echo "Public repo access: ${PUBLIC_REPO_ACCESS}"
             echo "Organization membership: ${ORGANIZATION_MEMBERSHIP}"
             echo "Affected users: ${AFFECTED_USERS:-none}"
+            echo "Alumni repository (direct pull): ${ALUMNI_REPOSITORY:-not set}"
+            echo "Evidence and unresolved archived access: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
+            echo 'For staged cleanup, apply and verify grants (including archived repositories) while retaining membership; only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
           } > "${body}"
 
           git checkout -B "${branch}"

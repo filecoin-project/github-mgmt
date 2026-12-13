@@ -39,6 +39,32 @@ function workflow(path: string): Workflow {
 }
 
 describe('workflows', () => {
+  it('publishes candidate evidence and passes optional alumni and review inputs without changing access defaults', () => {
+    const source = YAML.parse(
+      readFileSync('../.github/workflows/update-members.yml', 'utf8')
+    )
+    const inputs = source.on.workflow_dispatch.inputs
+    assert.ok(Object.keys(inputs).length <= 10)
+    assert.equal(inputs['public-repo-access'].default, 'retain')
+    assert.equal(inputs['organization-membership'].default, 'keep')
+    assert.equal(inputs['alumni-repository'].required, false)
+    const steps = workflow('update-members.yml').jobs.update.steps
+    const update = steps.find(step => step.name === 'Update members')!
+    assert.equal(
+      update.env?.ALUMNI_REPOSITORY,
+      "${{ github.event.inputs['alumni-repository'] }}"
+    )
+    assert.equal(
+      update.env?.REVIEWED_USERS,
+      "${{ github.event.inputs['reviewed-users'] }}"
+    )
+    const upload = steps.find(
+      step => step.name === 'Upload candidate evidence'
+    )!
+    assert.equal(upload.if, 'always()')
+    assert.match(String(upload.with?.path), /MEMBER_ACTIVITY.json/)
+    assert.match(String(upload.with?.path), /MEMBER_CANDIDATES.txt/)
+  })
   it('uses the official app token action with the existing credentials in Fix, Sync, and Upgrade', () => {
     const cases = [
       {file: 'fix.yml', job: 'push', prefix: 'RW_'},
@@ -357,9 +383,7 @@ describe('workflows', () => {
     const generateTokenStep = steps.find(
       step => step.name === 'Generate app token'
     )
-    const checkoutStep = steps.find(
-      step => step.name === 'Checkout with app token'
-    )
+    const checkoutStep = steps.find(step => step.name === 'Checkout')
     const configureGitStep = steps.find(
       step => step.name === 'Configure git user'
     )
@@ -372,15 +396,24 @@ describe('workflows', () => {
     assert.ok(generateTokenStep)
     assert.equal(
       generateTokenStep.if,
-      "github.event.inputs['draft-run'] != 'true'"
+      "steps.config-modified.outputs.this == 'true' && github.event.inputs['draft-run'] != 'true'"
     )
     assert.equal(
       generateTokenStep.with?.['app-id'],
       '${{ secrets.RW_GITHUB_APP_ID }}'
     )
     assert.ok(checkoutStep)
-    assert.equal(checkoutStep.if, "github.event.inputs['draft-run'] != 'true'")
-    assert.equal(checkoutStep.with?.token, '${{ steps.token.outputs.token }}')
+    assert.equal(checkoutStep.if, undefined)
+    assert.equal(checkoutStep.with?.['persist-credentials'], false)
+    assert.ok(
+      steps.indexOf(generateTokenStep) >
+        steps.findIndex(step => step.name === 'Update members')
+    )
+    const pushAuth = steps.find(
+      step => step.name === 'Configure push authentication'
+    )!
+    assert.equal(pushAuth.env?.GH_TOKEN, '${{ steps.token.outputs.token }}')
+    assert.equal(pushAuth.run, 'gh auth setup-git')
     assert.ok(configureGitStep)
     assert.equal(
       configureGitStep.if,
@@ -420,7 +453,7 @@ describe('workflows', () => {
       "${{ github.event.inputs['draft-run'] == 'true' && 'read' || 'push' }}"
     )
     assert.ok(checkoutStep)
-    assert.equal(checkoutStep.if, "github.event.inputs['draft-run'] == 'true'")
+    assert.equal(checkoutStep.if, undefined)
     assert.ok(summaryStep)
     assert.match(summaryStep.run ?? '', /## Update members/)
     assert.match(

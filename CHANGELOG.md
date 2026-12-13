@@ -6,6 +6,8 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 
 ## [Unreleased]
 ### Added
+- member cleanup evidence artifacts, submitted reviews, authored commits, Discussions/replies, releases and observable tag events; incomplete coverage requires explicit reviewed-user acknowledgement before generating changes
+- optional public alumni repository grants and archived-access warnings for staged cleanup; seat accounting and existing outside-collaborator selection remain out of scope
 - temporary manual batch member-to-outside-collaborator conversion workflow, with copyable username lists in Plan warnings and an Apply guard for membership removals retaining direct public repository access; retained team membership or direct private access still fails both Plan and Apply before workaround instructions are offered; includes conversion/Sync recovery instructions pending provider #3608 adoption
 - allow-destroy workflow environments for guarded repository and membership deletion plans/applies
 - shared action for adding a collaborator to all repositories

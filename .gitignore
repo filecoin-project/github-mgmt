@@ -31,3 +31,7 @@ crash.log
 
 # Enabled only by guarded allow-destroy workflow jobs
 terraform/allow_destroy_override.tf
+# Member cleanup evidence is uploaded as a workflow artifact, not committed.
+scripts/MEMBER_ACTIVITY.json
+scripts/MEMBER_CANDIDATES.txt
+scripts/MEMBER_UPDATE_REPORT.md

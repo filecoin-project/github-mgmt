@@ -1,5 +1,6 @@
 import 'reflect-metadata'
 import * as core from '@actions/core'
+import * as fs from 'node:fs'
 import {pathToFileURL} from 'url'
 import {Config} from '../yaml/config.js'
 import {Member} from '../resources/member.js'
@@ -10,6 +11,11 @@ import {
 } from '../resources/repository-collaborator.js'
 import {TeamMember} from '../resources/team-member.js'
 import {GitHub} from '../github.js'
+import env from '../env.js'
+import {
+  collectMemberActivity,
+  type ActivityAudit
+} from './shared/member-activity.js'
 import {
   betterPermission,
   getAccessSummaryFrom,
@@ -32,11 +38,6 @@ export type UpdateMembersOptions = {
   only: string[]
   publicRepoAccess: PublicRepoAccess
   organizationMembership: OrganizationMembership
-}
-
-type ActivityRecord = {
-  username: string
-  createdAt: Date
 }
 
 export function parseCutoffDate(source?: string): Date | undefined {
@@ -132,8 +133,10 @@ export function updateMembersConfig(
   config: Config,
   usernames: string[],
   publicRepoAccess: PublicRepoAccess,
-  organizationMembership: OrganizationMembership
+  organizationMembership: OrganizationMembership,
+  alumniRepository?: string
 ): string[] {
+  const alumni = validateAlumniRepository(config, alumniRepository)
   const targets = new Set(usernames.map(username => username.toLowerCase()))
   const repositories = new Map(
     config
@@ -187,7 +190,10 @@ export function updateMembersConfig(
   }
 
   for (const collaborator of config.getResources(RepositoryCollaborator)) {
-    if (targets.has(collaborator.username.toLowerCase())) {
+    if (
+      targets.has(collaborator.username.toLowerCase()) &&
+      !repositories.get(collaborator.repository.toLowerCase())?.archived
+    ) {
       core.info(
         `Removing ${collaborator.username} from ${collaborator.repository} repository`
       )
@@ -206,6 +212,25 @@ export function updateMembersConfig(
     }
   }
 
+  if (alumni) {
+    for (const username of targets) {
+      for (const collaborator of config.getResources(RepositoryCollaborator)) {
+        if (
+          collaborator.repository.toLowerCase() === alumni &&
+          collaborator.username.toLowerCase() === username
+        )
+          config.removeResource(collaborator)
+      }
+      config.addResource(
+        new RepositoryCollaborator(
+          alumni,
+          username,
+          RepositoryCollaboratorPermission.Pull
+        )
+      )
+    }
+  }
+
   if (organizationMembership === 'remove') {
     for (const member of config.getResources(Member)) {
       if (targets.has(member.username.toLowerCase())) {
@@ -218,13 +243,16 @@ export function updateMembersConfig(
   return Array.from(targets).sort()
 }
 
-function latestActivityByUser(activities: ActivityRecord[]): MemberActivity[] {
+export function latestActivityByUser(
+  activities: ActivityAudit['evidence']
+): MemberActivity[] {
   const latest = new Map<string, Date>()
   for (const activity of activities) {
     const username = activity.username.toLowerCase()
     const previous = latest.get(username)
-    if (previous === undefined || activity.createdAt > previous) {
-      latest.set(username, activity.createdAt)
+    const date = new Date(activity.createdAt)
+    if (previous === undefined || date > previous) {
+      latest.set(username, date)
     }
   }
   return Array.from(latest.entries()).map(([username, latestActivity]) => ({
@@ -233,58 +261,92 @@ function latestActivityByUser(activities: ActivityRecord[]): MemberActivity[] {
   }))
 }
 
-async function collectActivities(since: Date): Promise<MemberActivity[]> {
-  const github = await GitHub.getGitHub()
-  const [
-    githubRepositoryActivities,
-    githubRepositoryIssues,
-    githubRepositoryPullRequestReviewComments,
-    githubRepositoryIssueComments,
-    githubRepositoryCommitComments
-  ] = await Promise.all([
-    github.listRepositoryActivities(since),
-    github.listRepositoryIssues(since),
-    github.listRepositoryPullRequestReviewComments(since),
-    github.listRepositoryIssueComments(since),
-    github.listRepositoryCommitComments(since)
-  ])
-
-  return latestActivityByUser(
-    [
-      ...githubRepositoryActivities.map(({activity}) => ({
-        username: activity.actor?.login,
-        createdAt: new Date(activity.timestamp)
-      })),
-      ...githubRepositoryIssues.map(({issue}) => ({
-        username: issue.user?.login,
-        createdAt: new Date(issue.created_at)
-      })),
-      ...githubRepositoryPullRequestReviewComments.map(({comment}) => ({
-        username: comment.user?.login,
-        createdAt: new Date(comment.created_at)
-      })),
-      ...githubRepositoryIssueComments.map(({comment}) => ({
-        username: comment.user?.login,
-        createdAt: new Date(comment.created_at)
-      })),
-      ...githubRepositoryCommitComments.map(({comment}) => ({
-        username: comment.user?.login,
-        createdAt: new Date(comment.created_at)
-      }))
-    ]
-      .filter(
-        (
-          activity
-        ): activity is {
-          username: string
-          createdAt: Date
-        } => activity.username !== undefined
-      )
-      .filter(activity => !Number.isNaN(activity.createdAt.valueOf()))
-  )
+export function validateAlumniRepository(
+  config: Config,
+  input?: string
+): string | undefined {
+  const name = input?.trim().toLowerCase()
+  if (!name) return undefined
+  const repository = config
+    .getResources(Repository)
+    .find(repo => repo.name.toLowerCase() === name)
+  if (
+    !repository ||
+    repository.visibility !== Visibility.Public ||
+    repository.archived
+  ) {
+    throw new Error(
+      'alumni-repository must name an existing public, non-archived repository in this organization config; create it and run Sync first.'
+    )
+  }
+  return name
 }
 
-async function run(): Promise<void> {
+export function candidatesNeedingReview(
+  candidates: string[],
+  reviewed: string[],
+  audit: ActivityAudit
+): string[] {
+  const approved = new Set(reviewed.map(name => name.toLowerCase()))
+  return audit.gaps.length
+    ? candidates.filter(name => !approved.has(name.toLowerCase()))
+    : []
+}
+
+export function describeMemberUpdateReport(
+  candidates: string[],
+  needsReview: string[],
+  audit: ActivityAudit
+): string {
+  const latestByUser = new Map(
+    latestActivityByUser(audit.evidence).map(item => [
+      item.username,
+      item.latestActivity
+    ])
+  )
+  return [
+    '## Member activity and access review',
+    '',
+    'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select existing outside collaborators.',
+    needsReview.length
+      ? 'No config changes generated: review the missing evidence, then rerun with the explicitly approved usernames in reviewed-users.'
+      : 'Activity review satisfied for the selected users. Review the proposed grants and verify live access before any conversion.',
+    '',
+    '### Candidate usernames (not authorization to convert)',
+    '```text',
+    candidates.slice(0, 200).join(' '),
+    '```',
+    'The complete list is in MEMBER_CANDIDATES.txt; full evidence and coverage gaps are in MEMBER_ACTIVITY.json.',
+    '',
+    '### Latest observed activity',
+    ...candidates.slice(0, 200).map(username => {
+      const latest = latestByUser.get(username)
+      const evidence = audit.evidence.find(
+        item =>
+          item.username === username &&
+          new Date(item.createdAt).valueOf() === latest?.valueOf()
+      )
+      return `- ${username}: ${evidence ? `${evidence.kind}, ${evidence.createdAt}, ${evidence.url || 'non-public activity (link withheld)'}` : 'no activity observed in the scanned window'}${needsReview.includes(username) ? ' - needs review' : ''}`
+    }),
+    '',
+    '### Coverage requiring manual verification',
+    ...audit.gaps.slice(0, 50).map(gap => `- ${gap}`),
+    '',
+    '### Archived access: unresolved',
+    'Archived grants are not removed by this proposal. Effective access can include owner/base-role access. Unarchive, Sync, remove grants through reviewed PRs, and verify live access before conversion. Absence from YAML is not proof of no access.',
+    ...audit.archivedAccess
+      .filter(access => candidates.includes(access.username))
+      .slice(0, 100)
+      .map(
+        access =>
+          `- ${access.username}: ${access.repository} (${access.permission})`
+      ),
+    '',
+    'Full inventories and any additional entries are retained in the JSON artifact.'
+  ].join('\n')
+}
+
+export async function runUpdateMembers(): Promise<void> {
   const cutoffDate = parseCutoffDate(process.env.CUTOFF_DATE)
   const limit = parseLimit(process.env.LIMIT)
   const ignore = parseUserList(process.env.IGNORE)
@@ -295,10 +357,32 @@ async function run(): Promise<void> {
   )
 
   const config = Config.FromPath()
-  const activities =
-    cutoffDate === undefined
-      ? []
-      : await collectActivities(limit === undefined ? cutoffDate : new Date(0))
+  const alumniRepository = validateAlumniRepository(
+    config,
+    process.env.ALUMNI_REPOSITORY
+  )
+  const reviewedUsers = parseUserList(process.env.REVIEWED_USERS)
+  if (cutoffDate === undefined && only.length === 0)
+    throw new Error('Either cutoff-date or only must be provided')
+  const github = await GitHub.getGitHub()
+  if (alumniRepository) {
+    const {data} = await github.client.repos.get({
+      owner: env.GITHUB_ORG,
+      repo: alumniRepository
+    })
+    if (data.private || data.archived || data.visibility !== 'public')
+      throw new Error(
+        'The live alumni repository must be public and non-archived.'
+      )
+  }
+  const since = cutoffDate ?? new Date(Date.now() - 90 * 86400000)
+  const audit = await collectMemberActivity(
+    github,
+    since,
+    config.getResources(Member).map(member => member.username),
+    config.getResources(Repository).map(repo => repo.name)
+  )
+  const activities = latestActivityByUser(audit.evidence)
   const selectedMembers = selectMembersForUpdate(config, activities, {
     cutoffDate,
     limit,
@@ -307,11 +391,61 @@ async function run(): Promise<void> {
     publicRepoAccess,
     organizationMembership
   })
+
+  const needsReview = candidatesNeedingReview(
+    selectedMembers,
+    reviewedUsers,
+    audit
+  )
+  const archived = audit.archivedAccess.filter(access =>
+    selectedMembers.includes(access.username)
+  )
+  const blocked =
+    needsReview.length > 0 ||
+    (organizationMembership === 'remove' &&
+      (archived.length > 0 || audit.archivedAccessComplete === false))
+  fs.writeFileSync(
+    'MEMBER_ACTIVITY.json',
+    JSON.stringify(
+      {
+        organization: env.GITHUB_ORG,
+        since,
+        cutoffDate,
+        alumniRepository,
+        reviewedUsers,
+        candidates: selectedMembers,
+        needsReview,
+        blocked,
+        before: getAccessSummaryFrom(config),
+        ...audit
+      },
+      null,
+      2
+    )
+  )
+  fs.writeFileSync('MEMBER_CANDIDATES.txt', selectedMembers.join(' ') + '\n')
+  fs.writeFileSync(
+    'MEMBER_UPDATE_REPORT.md',
+    describeMemberUpdateReport(selectedMembers, needsReview, audit) +
+      (blocked && !needsReview.length
+        ? '\n\nNo config changes generated: resolve archived access before removing organization membership.\n'
+        : '\n')
+  )
+  core.setOutput('review-required', blocked)
+  if (blocked) {
+    core.warning(
+      'No config changes generated. Review MEMBER_UPDATE_REPORT.md and the evidence artifact before rerunning.'
+    )
+    core.setOutput('affected-users', '')
+    core.setOutput('affected-users-json', '[]')
+    return
+  }
   const affectedUsers = updateMembersConfig(
     config,
     selectedMembers,
     publicRepoAccess,
-    organizationMembership
+    organizationMembership,
+    alumniRepository
   )
 
   config.save()
@@ -324,5 +458,5 @@ if (
   process.argv[1] &&
   import.meta.url === pathToFileURL(process.argv[1]).href
 ) {
-  run()
+  runUpdateMembers().catch(error => core.setFailed(error))
 }
