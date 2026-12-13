@@ -691,10 +691,10 @@ repositories:
         - protocolin
       pull:
         - arajasek
-        - maksmore
         - pk-controller
         - YanLozovskyi
       push:
+        - maksmore
         - openworklabbot
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3653,8 +3653,10 @@ repositories:
       pull:
         - ThatGuyLLC
       push:
+        - AnomalRoil
         - irenegia
         - jnthnvctr
+        - ZenGround0
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
