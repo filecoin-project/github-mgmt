@@ -8,13 +8,13 @@ import {describeMemberUpdateReport} from '../../src/actions/update-members.js'
 const recent = '2026-12-01T12:00:00Z'
 const old = '2020-01-01T00:00:00Z'
 
-type Calls = {discussionCursors: (string | undefined)[]}
+type Calls = {discussionCursors: (string | undefined)[]; overflow: string[]}
 
 function activityClient(
   fail?: string,
   visibility = 'public',
   overrides: Record<string, unknown[]> = {},
-  calls: Calls = {discussionCursors: []}
+  calls: Calls = {discussionCursors: [], overflow: []}
 ): GitHub {
   const rows: Record<string, unknown[]> = {
     listForOrg: [
@@ -134,25 +134,28 @@ function activityClient(
                     createdAt: old,
                     updatedAt: recent,
                     url: 'discussion-url',
-                    comments: connection([
-                      {
-                        id: 'comment',
-                        author: {login: 'discussion-commenter'},
-                        createdAt: old,
-                        url: 'old-comment',
-                        replies: connection(
-                          [
-                            {
-                              id: 'nested',
-                              author: {login: 'nested-replier'},
-                              createdAt: recent,
-                              url: 'nested-url'
-                            }
-                          ],
-                          'replies2'
-                        )
-                      }
-                    ])
+                    comments: connection(
+                      [
+                        {
+                          id: 'comment',
+                          author: {login: 'discussion-commenter'},
+                          createdAt: old,
+                          url: 'old-comment',
+                          replies: connection(
+                            [
+                              {
+                                id: 'nested',
+                                author: {login: 'nested-replier'},
+                                createdAt: recent,
+                                url: 'nested-url'
+                              }
+                            ],
+                            'replies2'
+                          )
+                        }
+                      ],
+                      'comments2'
+                    )
                   }
                 ],
                 'page2'
@@ -160,16 +163,57 @@ function activityClient(
             }
           }
         }
-        assert.equal(vars.id, 'comment')
-        assert.equal(vars.cursor, 'replies2')
+        calls.overflow.push(`${vars.id}@${vars.cursor}`)
+        // Comments past the first page, still with their nested replies.
+        if (vars.id === 'discussion') {
+          assert.equal(vars.cursor, 'comments2')
+          assert.match(
+            query,
+            /on Discussion \{ comments\(first: 50, after: \$cursor\)/
+          )
+          assert.match(query, /replies\(first: 50\)/)
+          return {
+            node: {
+              comments: connection([
+                {
+                  id: 'comment51',
+                  author: {login: 'discussion-commenter'},
+                  createdAt: old,
+                  url: 'comment51-url',
+                  replies: connection(
+                    [
+                      {
+                        id: 'overflow',
+                        author: {login: 'overflow-replier'},
+                        createdAt: recent,
+                        url: 'overflow-url'
+                      }
+                    ],
+                    'replies3'
+                  )
+                }
+              ])
+            }
+          }
+        }
+        assert.match(
+          query,
+          /on DiscussionComment \{ replies\(first: 50, after: \$cursor\)/
+        )
+        const replier: Record<string, string> = {
+          'comment@replies2': 'replier',
+          'comment51@replies3': 'late-replier'
+        }
+        const login = replier[`${vars.id}@${vars.cursor}`]
+        assert.ok(login, `${vars.id}@${vars.cursor}`)
         return {
           node: {
             replies: connection([
               {
-                id: 'reply',
-                author: {login: 'replier'},
+                id: `reply-${login}`,
+                author: {login},
                 createdAt: recent,
-                url: 'reply-url'
+                url: `${login}-url`
               }
             ])
           }
@@ -195,7 +239,7 @@ describe('member activity evidence', () => {
     assert.doesNotMatch(JSON.stringify(audit), /review-url|example/)
   })
   it('counts pushes, reviews without inline comments, releases, tags and Discussion replies', async () => {
-    const calls: Calls = {discussionCursors: []}
+    const calls: Calls = {discussionCursors: [], overflow: []}
     const audit = await collectMemberActivity(
       activityClient(undefined, 'public', {}, calls),
       new Date('2026-09-01'),
@@ -207,6 +251,8 @@ describe('member activity evidence', () => {
         'tagger',
         'nested-replier',
         'replier',
+        'overflow-replier',
+        'late-replier',
         'discusser',
         'stale',
         'alice'
@@ -219,7 +265,9 @@ describe('member activity evidence', () => {
       'publisher',
       'tagger',
       'nested-replier',
-      'replier'
+      'replier',
+      'overflow-replier',
+      'late-replier'
     ])
       assert.ok(
         audit.evidence.some(item => item.username === username),
@@ -232,6 +280,12 @@ describe('member activity evidence', () => {
       )
     // Stops at the first discussion last updated before the cutoff.
     assert.deepEqual(calls.discussionCursors, [null, 'page2'])
+    // Reply and comment overflow pages, each fetched once.
+    assert.deepEqual(calls.overflow.sort(), [
+      'comment51@replies3',
+      'comment@replies2',
+      'discussion@comments2'
+    ])
     assert.deepEqual(audit.archivedAccess, [
       {username: 'alice', repository: 'example', permission: 'read'}
     ])
