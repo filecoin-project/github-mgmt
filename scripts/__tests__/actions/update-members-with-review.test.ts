@@ -111,7 +111,9 @@ describe('update members with review', () => {
   })
 
   it('writes review artifacts without saving config until candidate evidence is approved', async () => {
-    const config = new Config('members:\n  member: [alice, bob]\n')
+    const config = new Config(
+      'members:\n  member: [alice, bob]\nrepositories:\n  public:\n    visibility: public\n  archive:\n    archived: true\n'
+    )
     const configMock = mock.method(Config, 'FromPath', () => config)
     const saveMock = mock.method(config, 'save', () => {})
     let inaccessibleArchive = false

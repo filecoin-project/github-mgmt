@@ -234,7 +234,7 @@ export function describeMemberUpdateReport(
           item.username === username &&
           new Date(item.createdAt).valueOf() === last?.valueOf()
       )
-      return `- ${username}: ${evidence ? `${evidence.kind}, ${evidence.createdAt}, ${evidence.url || 'non-public activity (link withheld)'}` : 'no activity observed in the scanned window'}${needsReview.includes(username) ? ' - needs review' : ''}`
+      return `- ${username}: ${evidence ? `${evidence.kind}, ${evidence.createdAt}, ${evidence.url}` : 'no activity observed in the scanned window'}${needsReview.includes(username) ? ' - needs review' : ''}`
     }),
     '',
     '### Coverage requiring manual verification',

@@ -224,19 +224,35 @@ function activityClient(
 }
 
 describe('member activity evidence', () => {
-  it('does not expose non-public activity URLs or unconfigured repository names', async () => {
+  it('reports private repository activity like public activity', async () => {
     const audit = await collectMemberActivity(
       activityClient(undefined, 'private'),
       new Date('2026-09-01'),
       ['reviewer', 'alice'],
+      ['example']
+    )
+    assert.deepEqual(
+      audit.evidence.find(item => item.username === 'reviewer'),
+      {
+        username: 'reviewer',
+        createdAt: '2026-12-01T12:00:00Z',
+        kind: 'submitted review',
+        url: 'review-url',
+        repository: 'example'
+      }
+    )
+    assert.equal(audit.archivedAccess[0]?.repository, 'example')
+  })
+  it('does not scan or name repositories outside the config', async () => {
+    const audit = await collectMemberActivity(
+      activityClient('listReviews', 'private'),
+      new Date('2026-09-01'),
+      ['reviewer', 'alice'],
       []
     )
-    assert.equal(
-      audit.evidence.find(item => item.username === 'reviewer')?.url,
-      ''
-    )
-    assert.equal(audit.archivedAccess[0]?.repository, 'Non-public repository 1')
-    assert.doesNotMatch(JSON.stringify(audit), /review-url|example/)
+    assert.deepEqual(audit.evidence, [])
+    assert.deepEqual(audit.archivedAccess, [])
+    assert.doesNotMatch(JSON.stringify(audit), /example/)
   })
   it('counts pushes, reviews without inline comments, releases, tags and Discussion replies', async () => {
     const calls: Calls = {discussionCursors: [], overflow: []}
@@ -314,7 +330,7 @@ describe('member activity evidence', () => {
         activityClient(endpoint),
         new Date('2026-09-01'),
         ['alice'],
-        []
+        ['example']
       )
       assert.ok(audit.gaps.some(gap => gap.includes('collection failed')))
     }
@@ -335,7 +351,8 @@ describe('member activity evidence', () => {
     )
     assert.match(audit.gaps[0], /Tag creation/)
     assert.match(audit.gaps[1], /Deleted or inaccessible/)
-    assert.match(audit.gaps[2], /submitted reviews: collection failed/)
+    assert.match(audit.gaps[2], /not in the config/)
+    assert.match(audit.gaps[3], /submitted reviews: collection failed/)
     assert.deepEqual(
       audit.gaps.filter(gap => gap.includes('no attributable')),
       ['example: 60 items in the window have no attributable GitHub account.']
@@ -346,6 +363,6 @@ describe('member activity evidence', () => {
     })
     assert.match(report, /submitted reviews: collection failed/)
     assert.match(report, /Tag creation/)
-    assert.match(report, /- 14 more lines are in MEMBER_ACTIVITY.json/)
+    assert.match(report, /- 15 more lines are in MEMBER_ACTIVITY.json/)
   })
 })

@@ -45,7 +45,8 @@ type Source = {
 // Always listed first in the gaps: they hold whatever the scan finds.
 const CAVEATS = [
   'Tag creation events have a limited retention window (at most 30 days / 300 events); absence is not evidence of inactivity.',
-  'Deleted or inaccessible activity and commits on deleted refs cannot be reconstructed. Manually verify missing activity before approving removals.'
+  'Deleted or inaccessible activity and commits on deleted refs cannot be reconstructed. Manually verify missing activity before approving removals.',
+  'Repositories that are not in the config, such as security advisory forks, are not scanned.'
 ]
 
 const PUSH_ACTIVITY = ['push', 'force_push', 'pr_merge', 'merge_queue_merge']
@@ -326,12 +327,21 @@ export async function collectMemberActivity(
     }
   }
 
-  // Inventory is deliberately not filtered by Terraform's ignored repositories.
-  const repositories = await client.paginate(client.repos.listForOrg, {
+  const inventory = await client.paginate(client.repos.listForOrg, {
     org: owner,
     per_page: 100
   })
-  const visible = new Set(repositories.map(repo => repo.name.toLowerCase()))
+  const visible = new Set(inventory.map(repo => repo.name.toLowerCase()))
+  // Only repositories in the config are scanned. The artifact and logs are
+  // public, and the config is too, so nothing scanned reveals a repository
+  // name that isn't already public. Repositories outside it (such as security
+  // advisory forks, whose names hold advisory IDs) are left out.
+  const configured = new Set(
+    configuredRepositories.map(repo => repo.toLowerCase())
+  )
+  const repositories = inventory.filter(repo =>
+    configured.has(repo.name.toLowerCase())
+  )
   for (const repository of configuredRepositories) {
     if (!visible.has(repository.toLowerCase())) {
       archivedAccessComplete = false
@@ -341,20 +351,8 @@ export async function collectMemberActivity(
     }
   }
 
-  const configured = new Set(
-    configuredRepositories.map(repo => repo.toLowerCase())
-  )
-  let nonPublicCount = 0
   for (const repository of repositories) {
-    const isPublic = repository.visibility === 'public'
-    // Workflow artifacts may be visible to readers without App-level access,
-    // so unconfigured non-public repositories are named by number and
-    // non-public activity carries no link.
-    const label =
-      isPublic || configured.has(repository.name.toLowerCase())
-        ? repository.name
-        : `Non-public repository ${nonPublicCount + 1}`
-    if (!isPublic) nonPublicCount++
+    const label = repository.name
     const scan: Scan = {
       client,
       repository,
@@ -376,7 +374,7 @@ export async function collectMemberActivity(
             username: username.toLowerCase(),
             createdAt: date,
             kind,
-            url: isPublic ? url : '',
+            url,
             repository: label
           })
       }
