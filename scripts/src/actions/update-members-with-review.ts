@@ -16,8 +16,10 @@ import {GitHub} from '../github.js'
 import env from '../env.js'
 import {
   collectMemberActivity,
+  SCAN_LIMITS,
   type ActivityAudit,
-  type ActivityEvidence
+  type ActivityEvidence,
+  type CollectionFailure
 } from './shared/member-activity.js'
 import {
   getAccessSummaryFrom,
@@ -75,6 +77,7 @@ type SubjectRules = {
     scope: string
     satisfied: string
     candidatesHeading: string
+    archived: string
   }
 }
 
@@ -95,7 +98,9 @@ const SUBJECT_RULES: Record<Subjects, SubjectRules> = {
       satisfied:
         'Activity review satisfied for the selected users. Review the proposed grants and verify live access before any conversion.',
       candidatesHeading:
-        '### Candidate usernames (not authorization to convert)'
+        '### Candidate usernames (not authorization to convert)',
+      archived:
+        "Grants on archived repositories aren't in the YAML, so this PR can't remove them, and they survive conversion to outside collaborator. On a private repository this access still uses a seat. Remove it in the GitHub UI or with gh (removal works without unarchiving) before converting anyone. Once archived repositories have been swept, this list should be empty."
     }
   },
   'outside-collaborators': {
@@ -109,7 +114,9 @@ const SUBJECT_RULES: Record<Subjects, SubjectRules> = {
         'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select members. Selected outside collaborators lose every direct grant on non-archived repositories, public and private, except a grant on the alumni repository.',
       satisfied:
         'Activity review satisfied for the selected users. Review the proposed grant removals.',
-      candidatesHeading: '### Candidate usernames'
+      candidatesHeading: '### Candidate usernames',
+      archived:
+        "Grants on archived repositories aren't in the YAML, so this PR can't remove them. On a private repository this access still uses a seat. Remove it in the GitHub UI or with gh (removal works without unarchiving). Once archived repositories have been swept, this list should be empty."
     }
   }
 }
@@ -207,14 +214,25 @@ export function grantAlumniAccess(
     )
 }
 
-// The scan can always miss activity (see the fixed caveats in its gaps), so
-// every candidate needs a maintainer's explicit approval before any change.
+// The scan can always miss activity (see SCAN_LIMITS), so every candidate
+// needs a maintainer's explicit approval before any change.
 export function candidatesNeedingReview(
   candidates: string[],
   reviewed: string[]
 ): string[] {
   const approved = new Set(reviewed.map(name => name.toLowerCase()))
   return candidates.filter(name => !approved.has(name.toLowerCase()))
+}
+
+const REPORT_LINES = 50
+
+function capped(lines: string[]): string[] {
+  return lines.length > REPORT_LINES
+    ? [
+        ...lines.slice(0, REPORT_LINES),
+        `- ${lines.length - REPORT_LINES} more are in MEMBER_ACTIVITY.json.`
+      ]
+    : lines
 }
 
 export function describeMemberUpdateReport(
@@ -224,49 +242,83 @@ export function describeMemberUpdateReport(
   subjects: Subjects = 'members'
 ): string {
   const text = SUBJECT_RULES[subjects].report
-  const latest = latestActivity(audit.evidence)
+  const failuresBySource = new Map<string, CollectionFailure[]>()
+  for (const failure of audit.failures)
+    failuresBySource.set(failure.source, [
+      ...(failuresBySource.get(failure.source) ?? []),
+      failure
+    ])
+  const describeFailure = (failure: CollectionFailure) =>
+    `${failure.status ? `HTTP ${failure.status}: ` : ''}${failure.message}`
+  const archived = audit.archivedAccess.filter(access =>
+    candidates.includes(access.username)
+  )
   return [
     text.heading,
     '',
     text.scope,
     needsReview.length
-      ? "No config changes generated: review each candidate's evidence and the coverage gaps, then rerun with the approved usernames in reviewed-users."
+      ? 'No config changes generated: every candidate needs approval first. Check each one as below, then rerun with the approved usernames in reviewed-users.'
       : text.satisfied,
     '',
     text.candidatesHeading,
     '```text',
     candidates.slice(0, 200).join(' '),
     '```',
-    'The complete list is in MEMBER_CANDIDATES.txt; full evidence and coverage gaps are in MEMBER_ACTIVITY.json.',
-    '',
-    '### Latest observed activity',
-    ...candidates.slice(0, 200).map(username => {
-      const last = latest.get(username)
-      const evidence = audit.evidence.find(
-        item =>
-          item.username === username &&
-          new Date(item.createdAt).valueOf() === last?.valueOf()
-      )
-      return `- ${username}: ${evidence ? `${evidence.kind}, ${evidence.createdAt}, ${evidence.url}` : 'no activity observed in the scanned window'}${needsReview.includes(username) ? ' - needs review' : ''}`
-    }),
-    '',
-    '### Coverage requiring manual verification',
-    ...audit.gaps.slice(0, 50).map(gap => `- ${gap}`),
-    ...(audit.gaps.length > 50
-      ? [`- ${audit.gaps.length - 50} more lines are in MEMBER_ACTIVITY.json.`]
-      : []),
-    '',
-    '### Archived access: unresolved',
-    'Archived grants are not in the YAML, so this proposal cannot remove them; remove them directly in the GitHub UI or with gh, which works without unarchiving. Effective access can include owner/base-role access. Verify live access before conversion. Absence from YAML is not proof of no access.',
-    ...audit.archivedAccess
-      .filter(access => candidates.includes(access.username))
-      .slice(0, 100)
+    ...candidates
+      .slice(0, 200)
       .map(
-        access =>
-          `- ${access.username}: ${access.repository} (${access.permission})`
+        username =>
+          `- ${username}: ${needsReview.includes(username) ? 'not yet approved' : 'approved in reviewed-users'}`
       ),
+    'The complete list is in MEMBER_CANDIDATES.txt.',
     '',
-    'Full inventories and any additional entries are retained in the JSON artifact.'
+    '### Before approving a candidate',
+    'A candidate is someone the scan saw no activity from since the cutoff. Before adding them to reviewed-users, check for activity the scan cannot see:',
+    ...SCAN_LIMITS.map(limit => `- ${limit}`),
+    '- Work outside GitHub, and any repositories listed under scan failures below.',
+    'Then decide exceptions and notice with maintainers.',
+    '',
+    '### Scan failures',
+    ...(audit.failures.length
+      ? [
+          'Activity in these sources may be missing. Check them by hand for each candidate.',
+          ...[...failuresBySource].map(
+            ([source, failures]) =>
+              `- ${source}: failed on ${failures.length} ${failures.length === 1 ? 'repository' : 'repositories'} (${describeFailure(failures[0])})`
+          ),
+          '',
+          ...capped(
+            audit.failures.map(
+              failure =>
+                `- ${failure.repository} ${failure.source}: ${describeFailure(failure)}`
+            )
+          )
+        ]
+      : ['None.']),
+    '',
+    '### Items without a GitHub account',
+    ...(Object.keys(audit.unattributed).length
+      ? [
+          'Activity in the window that GitHub links to no account (for example commits by an unknown email). It may belong to a candidate.',
+          ...capped(
+            Object.entries(audit.unattributed).map(
+              ([repository, count]) => `- ${repository}: ${count}`
+            )
+          )
+        ]
+      : ['None.']),
+    '',
+    '### Access this PR does not remove: archived repositories',
+    text.archived,
+    ...(archived.length
+      ? capped(
+          archived.map(
+            access =>
+              `- ${access.username}: ${access.repository} (${access.permission})`
+          )
+        )
+      : ['None found.'])
   ].join('\n')
 }
 
@@ -353,11 +405,19 @@ function writeReviewArtifacts(
         candidates,
         needsReview,
         blocked,
-        before: getAccessSummaryFrom(config),
+        scanLimits: SCAN_LIMITS,
         ...audit,
-        // The artifact is public: keep evidence for candidates only.
+        // The artifact is public: keep per-user data for candidates only.
         evidence: audit.evidence.filter(item =>
           candidates.includes(item.username)
+        ),
+        archivedAccess: audit.archivedAccess.filter(access =>
+          candidates.includes(access.username)
+        ),
+        before: Object.fromEntries(
+          Object.entries(getAccessSummaryFrom(config)).filter(([username]) =>
+            candidates.includes(username)
+          )
         )
       },
       null,

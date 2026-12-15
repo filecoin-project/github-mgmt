@@ -94,7 +94,9 @@ describe('update members with review', () => {
   it('requires explicit review of incomplete evidence and reports archived uncertainty', () => {
     const audit = {
       evidence: [],
-      gaps: ['tags unavailable'],
+      failures: [],
+      unattributed: {},
+      archivedAccessComplete: true,
       archivedAccess: [
         {username: 'alice', repository: 'old-private', permission: 'read'}
       ]

@@ -9,11 +9,22 @@ export type ActivityEvidence = {
   repository: string
 }
 
+// A source that couldn't be read for a repository: activity there may be
+// missing.
+export type CollectionFailure = {
+  repository: string
+  source: string
+  status?: number
+  message: string
+}
+
 export type ActivityAudit = {
   evidence: ActivityEvidence[]
-  gaps: string[]
+  failures: CollectionFailure[]
+  // In-window items with no GitHub account linked, per repository.
+  unattributed: Record<string, number>
   archivedAccess: {username: string; repository: string; permission: string}[]
-  archivedAccessComplete?: boolean
+  archivedAccessComplete: boolean
 }
 
 type Client = GitHub['client']
@@ -42,11 +53,11 @@ type Source = {
   collect: (scan: Scan) => Promise<void>
 }
 
-// Always listed first in the gaps: they hold whatever the scan finds.
-const CAVEATS = [
-  'Tag creation events have a limited retention window (at most 30 days / 300 events); absence is not evidence of inactivity.',
-  'Deleted or inaccessible activity and commits on deleted refs cannot be reconstructed. Manually verify missing activity before approving removals.',
-  'Repositories that are not in the config, such as security advisory forks, are not scanned.'
+// What the scan can't see, whatever it finds.
+export const SCAN_LIMITS = [
+  'Tags created more than 30 days ago: GitHub keeps at most 30 days or 300 repository events.',
+  'Commits on branches other than the default branch, and anything deleted.',
+  'Repositories that are not in the config, such as security advisory forks.'
 ]
 
 const PUSH_ACTIVITY = ['push', 'force_push', 'pr_merge', 'merge_queue_merge']
@@ -329,23 +340,22 @@ export async function collectMemberActivity(
   const owner = env.GITHUB_ORG
   const targets = new Set(usernames.map(name => name.toLowerCase()))
   const evidence: ActivityEvidence[] = []
-  const failures: string[] = []
+  const failures: CollectionFailure[] = []
   const unattributed = new Map<string, number>()
   const archivedAccess: ActivityAudit['archivedAccess'] = []
   let archivedAccessComplete = true
 
   async function collect(
-    label: string,
+    repository: string,
+    source: string,
     operation: () => Promise<void>
   ): Promise<boolean> {
     try {
       await operation()
       return true
     } catch (error) {
-      const status = (error as {status?: number}).status
-      failures.push(
-        `${label}: collection failed${status ? ` (HTTP ${status})` : ''}; manual verification required.`
-      )
+      const {status, message} = error as {status?: number; message?: string}
+      failures.push({repository, source, status, message: String(message)})
       return false
     }
   }
@@ -368,14 +378,16 @@ export async function collectMemberActivity(
   for (const repository of configuredRepositories) {
     if (!visible.has(repository.toLowerCase())) {
       archivedAccessComplete = false
-      failures.push(
-        `${repository}: configured repository is not visible to the App.`
-      )
+      failures.push({
+        repository,
+        source: 'repository',
+        message: 'in the config but not visible to the App'
+      })
     }
   }
 
   for (const repository of repositories) {
-    const label = repository.name
+    const name = repository.name
     const scan: Scan = {
       client,
       repository,
@@ -389,7 +401,7 @@ export async function collectMemberActivity(
         )
           return
         if (!username) {
-          unattributed.set(label, (unattributed.get(label) ?? 0) + 1)
+          unattributed.set(name, (unattributed.get(name) ?? 0) + 1)
           return
         }
         if (targets.has(username.toLowerCase()))
@@ -398,17 +410,17 @@ export async function collectMemberActivity(
             createdAt: date,
             kind,
             url,
-            repository: label
+            repository: name
           })
       }
     }
 
     for (const source of SOURCES)
       if (source.applies?.(repository) ?? true)
-        await collect(`${label} ${source.label}`, () => source.collect(scan))
+        await collect(name, source.label, () => source.collect(scan))
 
     if (repository.archived) {
-      const complete = await collect(`${label} archived access`, async () => {
+      const complete = await collect(name, 'archived access', async () => {
         const collaborators = await client.paginate(
           client.repos.listCollaborators,
           {...scan.params, affiliation: 'all'}
@@ -417,7 +429,7 @@ export async function collectMemberActivity(
           if (targets.has(collaborator.login.toLowerCase()))
             archivedAccess.push({
               username: collaborator.login.toLowerCase(),
-              repository: label,
+              repository: name,
               permission: collaborator.role_name ?? 'unknown'
             })
       })
@@ -425,17 +437,12 @@ export async function collectMemberActivity(
     }
   }
 
-  const unattributedCounts = [...unattributed]
-    .sort(([a], [b]) => a.localeCompare(b))
-    .map(
-      ([repository, count]) =>
-        `${repository}: ${count} ${count === 1 ? 'item in the window has' : 'items in the window have'} no attributable GitHub account.`
-    )
   return {
     evidence: evidence.sort((a, b) => b.createdAt.localeCompare(a.createdAt)),
-    // A report that shows only the first lines must never drop a caveat or a
-    // failure in favour of a per-repository count.
-    gaps: [...new Set([...CAVEATS, ...failures, ...unattributedCounts])],
+    failures,
+    unattributed: Object.fromEntries(
+      [...unattributed].sort(([a], [b]) => a.localeCompare(b))
+    ),
     archivedAccess,
     archivedAccessComplete
   }

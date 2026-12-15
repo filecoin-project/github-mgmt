@@ -277,7 +277,7 @@ describe('member activity evidence', () => {
         ['example']
       )
       assert.equal(
-        audit.gaps.some(gap => gap.includes('commit authors')),
+        audit.failures.some(failure => failure.source === 'commit authors'),
         failed,
         fail
       )
@@ -338,10 +338,10 @@ describe('member activity evidence', () => {
     assert.deepEqual(audit.archivedAccess, [
       {username: 'alice', repository: 'example', permission: 'read'}
     ])
-    assert.ok(audit.gaps.some(gap => gap.includes('Tag creation')))
+    assert.deepEqual(audit.failures, [])
   })
 
-  it('records inaccessible categories and repositories as gaps, preserving other positive evidence', async () => {
+  it('records inaccessible sources and repositories as failures, preserving other positive evidence', async () => {
     const audit = await collectMemberActivity(
       activityClient('listReviews'),
       new Date('2026-09-01'),
@@ -349,11 +349,12 @@ describe('member activity evidence', () => {
       ['example', 'hidden']
     )
     assert.ok(
-      audit.gaps.some(
-        gap => gap.includes('submitted reviews') && gap.includes('403')
+      audit.failures.some(
+        failure =>
+          failure.source === 'submitted reviews' && failure.status === 403
       )
     )
-    assert.ok(audit.gaps.some(gap => gap.includes('hidden')))
+    assert.ok(audit.failures.some(failure => failure.repository === 'hidden'))
     assert.ok(audit.evidence.some(item => item.username === 'pusher'))
   })
 
@@ -365,11 +366,11 @@ describe('member activity evidence', () => {
         ['alice'],
         ['example']
       )
-      assert.ok(audit.gaps.some(gap => gap.includes('collection failed')))
+      assert.ok(audit.failures.length > 0, endpoint)
     }
   })
 
-  it('lists caveats and failures before per-repository counts of unattributed items', async () => {
+  it('summarises failures by source and counts unattributed items per repository', async () => {
     const audit = await collectMemberActivity(
       activityClient('listReviews', 'public', {
         listForRepo: Array.from({length: 60}, (_, i) => ({
@@ -382,20 +383,27 @@ describe('member activity evidence', () => {
       ['alice'],
       ['example']
     )
-    assert.match(audit.gaps[0], /Tag creation/)
-    assert.match(audit.gaps[1], /Deleted or inaccessible/)
-    assert.match(audit.gaps[2], /not in the config/)
-    assert.match(audit.gaps[3], /submitted reviews: collection failed/)
-    assert.deepEqual(
-      audit.gaps.filter(gap => gap.includes('no attributable')),
-      ['example: 60 items in the window have no attributable GitHub account.']
-    )
+    assert.deepEqual(audit.unattributed, {example: 60})
+    const failures = [
+      ...audit.failures,
+      ...Array.from({length: 60}, (_, i) => ({
+        repository: `r${i}`,
+        source: 'submitted reviews',
+        status: 403,
+        message: 'denied'
+      }))
+    ]
     const report = describeMemberUpdateReport(['alice'], ['alice'], {
       ...audit,
-      gaps: [...audit.gaps, ...Array.from({length: 60}, (_, i) => `r${i}`)]
+      failures
     })
-    assert.match(report, /submitted reviews: collection failed/)
-    assert.match(report, /Tag creation/)
-    assert.match(report, /- 15 more lines are in MEMBER_ACTIVITY.json/)
+    assert.match(
+      report,
+      /- submitted reviews: failed on 61 repositories \(HTTP 403: denied\)/
+    )
+    assert.match(report, /- example submitted reviews: HTTP 403: denied/)
+    assert.match(report, /- 11 more are in MEMBER_ACTIVITY.json/)
+    assert.match(report, /- example: 60/)
+    assert.match(report, /Tags created more than 30 days ago/)
   })
 })
