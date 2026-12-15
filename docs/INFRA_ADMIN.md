@@ -75,10 +75,10 @@ Dry runs use [read] and its `RO_GITHUB_APP_*` secrets. Removals use [write-allow
 
 [Plan] and [Apply] can run organization member and repository deletions in the guarded `read-allow-destroy` and `write-allow-destroy` environments, and the [Convert Member to Outside Collaborator (temporary)](../.github/workflows/convert-member-to-outside-collaborator.yml) workflow converts members while keeping their repository access. Conversion needs only [`write-allow-destroy`](https://github.com/filecoin-project/github-mgmt/settings/environments/30655002828/edit). Guarded Terraform deletion also needs `read-allow-destroy` and the bootstrap trust change below, neither of which is set up, so the existing owner-driven removal procedure remains the default for it. Classification summaries explain why a guarded environment is requested before its approval.
 
-Before using guarded Terraform deletion or the conversion workflow, organization administrators must approve the policy change and:
+Before using guarded Terraform deletion, organization administrators must approve the policy change and complete the steps below. The conversion workflow needs only `write-allow-destroy` and no AWS change; see [Stage the alumni cleanup](#stage-the-alumni-cleanup).
 
 1. Configure `read-allow-destroy` and `write-allow-destroy` with required reviewers, no self-review, restricted deployment branches (`master`), and no administrator bypass where available. Set the environment variable `ALLOW_DESTROY=true` only after protections are in place.
-2. Provide `RO_GITHUB_APP_*` in `read-allow-destroy` and `RW_GITHUB_APP_*` in `write-allow-destroy`. Manual conversion requires Members write permission and immediately changes GitHub.
+2. Provide `RO_GITHUB_APP_*` in `read-allow-destroy` and `RW_GITHUB_APP_*` in `write-allow-destroy`.
 3. Update and apply the bootstrap trust policy separately using an administrator AWS session: allow the exact subject `repo:filecoin-project/github-mgmt:environment:read-allow-destroy` on the existing read-only role, and `repo:filecoin-project/github-mgmt:environment:write-allow-destroy` on the existing read-write role. Keep existing subjects and state-object restrictions; do not broaden trust to arbitrary environments. Without this, guarded Terraform jobs cannot assume the roles.
 4. Test with a controlled change before routine use. The normal PR Plan executes base-branch code, so it does not validate the upgraded workflow implementation before merge.
 
@@ -90,7 +90,7 @@ The manual [Access Report](../.github/workflows/access-report.yml) workflow uses
 
 Once the policy in [#169](https://github.com/filecoin-project/github-mgmt/issues/169) is approved, follow the [staged cleanup procedure](HOWTOS.md#stage-an-inactive-member-cleanup-with-alumni-access). Start with `draft-run=true`, `limit=5`, the agreed cutoff, `organization-membership=keep`, `public-repo-access=remove`, and `alumni-repository=alumni`. Review the candidate artifact and verify missing activity before recording approved usernames. Allow the agreed notice period, retain sufficient owners and reviewers, and apply the team and grant changes before converting. Grants on archived repositories are removed separately ([#259](https://github.com/filecoin-project/github-mgmt/issues/259)). Verify live retained access, then convert the approved users and run Sync. Seat verification is a separate review.
 
-For this staged path, only conversion needs `write-allow-destroy`. Configure its protection rules and environment variable `ALLOW_DESTROY=true`, and supply the RW App ID and PEM for an installation with Members write permission. **Conversion does not use AWS**, so it needs neither an AWS trust change nor `read-allow-destroy`. The separate IAM change above is only for Terraform plans/applies that destroy memberships or repositories directly.
+For this staged path, only conversion needs `write-allow-destroy`. Configure its protection rules and environment variable `ALLOW_DESTROY=true`, and supply the RW App ID and PEM for an installation with Members write permission. Conversion changes GitHub immediately. **Conversion does not use AWS**, so it needs neither an AWS trust change nor `read-allow-destroy`. The separate IAM change above is only for Terraform plans/applies that destroy memberships or repositories directly.
 
 ## Sync from GitHub
 
