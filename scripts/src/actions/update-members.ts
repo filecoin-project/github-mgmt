@@ -402,7 +402,7 @@ export function describeMemberUpdateReport(
       : []),
     '',
     '### Archived access: unresolved',
-    'Archived grants are not in the YAML, so this proposal cannot remove them; they are removed separately (https://github.com/filecoin-project/github-mgmt/issues/259). Effective access can include owner/base-role access. Verify live access before conversion. Absence from YAML is not proof of no access.',
+    'Archived grants are not in the YAML, so this proposal cannot remove them; remove them directly in the GitHub UI or with gh, which works without unarchiving. Effective access can include owner/base-role access. Verify live access before conversion. Absence from YAML is not proof of no access.',
     ...audit.archivedAccess
       .filter(access => candidates.includes(access.username))
       .slice(0, 100)
