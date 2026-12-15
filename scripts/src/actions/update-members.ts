@@ -352,12 +352,16 @@ export function describeMemberUpdateReport(
     '',
     subjects === 'members'
       ? 'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select existing outside collaborators.'
-      : 'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select members. Selected outside collaborators lose their direct grants on non-archived repositories (public ones too with public-repo-access=remove); they get no alumni grant.',
+      : 'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select members. Selected outside collaborators lose every direct grant on non-archived repositories, public and private; they get no alumni grant.',
     needsReview.length
       ? "No config changes generated: review each candidate's evidence and the coverage gaps, then rerun with the approved usernames in reviewed-users."
-      : 'Activity review satisfied for the selected users. Review the proposed grants and verify live access before any conversion.',
+      : subjects === 'members'
+        ? 'Activity review satisfied for the selected users. Review the proposed grants and verify live access before any conversion.'
+        : 'Activity review satisfied for the selected users. Review the proposed grant removals.',
     '',
-    '### Candidate usernames (not authorization to convert)',
+    subjects === 'members'
+      ? '### Candidate usernames (not authorization to convert)'
+      : '### Candidate usernames',
     '```text',
     candidates.slice(0, 200).join(' '),
     '```',
@@ -408,8 +412,10 @@ export async function runUpdateMembers(): Promise<void> {
     throw new Error(
       'organization-membership must be keep for outside collaborators: they are not members.'
     )
-  if (subjects === 'outside-collaborators' && process.env.ALUMNI_REPOSITORY)
-    core.info('alumni-repository is not used for outside collaborators.')
+  if (subjects === 'outside-collaborators')
+    core.info(
+      'Outside collaborators lose every direct grant on non-archived repositories; public-repo-access and alumni-repository are not used.'
+    )
 
   const config = Config.FromPath()
   const alumniRepository =
@@ -501,7 +507,7 @@ export async function runUpdateMembers(): Promise<void> {
   const affectedUsers = updateMembersConfig(
     config,
     selectedMembers,
-    publicRepoAccess,
+    subjects === 'members' ? publicRepoAccess : 'remove',
     organizationMembership,
     alumniRepository
   )

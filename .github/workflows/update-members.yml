@@ -34,7 +34,7 @@ on:
         description: "Always required to generate changes: every candidate you have reviewed and approved (others block the run)"
         required: false
       public-repo-access:
-        description: "retain: turn the user's current access to public repositories (including through teams) into direct grants. remove: drop it."
+        description: "Members only. retain: turn the user's current access to public repositories (including through teams) into direct grants. remove: drop it."
         required: true
         default: retain
         type: choice
@@ -156,7 +156,11 @@ jobs:
             echo "- Limit: \`${LIMIT:-not set}\`"
             echo "- Ignore: \`${IGNORE:-not set}\`"
             echo "- Only: \`${ONLY:-not set}\`"
-            echo "- Public repo access: \`${PUBLIC_REPO_ACCESS}\`"
+            if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
+              echo "- Public repo access: \`not used for outside collaborators (all grants removed)\`"
+            else
+              echo "- Public repo access: \`${PUBLIC_REPO_ACCESS}\`"
+            fi
             echo "- Organization membership: \`${ORGANIZATION_MEMBERSHIP}\`"
             echo "- Draft run: \`${DRAFT_RUN}\`"
             if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
@@ -228,6 +232,10 @@ jobs:
         run: |
           branch="update-members-${ORGANIZATION}-${GITHUB_RUN_ID}"
           body="$(mktemp)"
+          public_repo_access="${PUBLIC_REPO_ACCESS}"
+          if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
+            public_repo_access='not used for outside collaborators (all grants removed)'
+          fi
           {
             echo 'The changes in this PR were made by a bot. Please review carefully.'
             echo
@@ -237,7 +245,7 @@ jobs:
             echo "Limit: ${LIMIT:-not set}"
             echo "Ignore: ${IGNORE:-not set}"
             echo "Only: ${ONLY:-not set}"
-            echo "Public repo access: ${PUBLIC_REPO_ACCESS}"
+            echo "Public repo access: ${public_repo_access}"
             echo "Organization membership: ${ORGANIZATION_MEMBERSHIP}"
             echo "Affected users: ${AFFECTED_USERS:-none}"
             echo "Evidence and unresolved archived access: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"

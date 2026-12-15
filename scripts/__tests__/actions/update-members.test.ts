@@ -233,24 +233,89 @@ repositories:
       }
     )
     assert.deepEqual(selected, ['carol'])
-    const grants = () =>
-      config
-        .getResources(RepositoryCollaborator)
-        .filter(grant => grant.username === 'carol')
-        .map(grant => grant.repository)
-        .sort()
-    const retained = new Config(config.toString())
-    updateMembersConfig(retained, selected, 'retain', 'keep')
-    assert.deepEqual(
-      retained
-        .getResources(RepositoryCollaborator)
-        .filter(grant => grant.username === 'carol')
-        .map(grant => grant.repository),
-      ['public-repo']
+  })
+
+  it('removes every non-archived grant of approved outside collaborators with the workflow defaults', async () => {
+    const config = new Config(`
+members:
+  member:
+    - alice
+repositories:
+  alumni:
+    visibility: public
+  private-repo:
+    visibility: private
+    collaborators:
+      push:
+        - alice
+        - carol
+  public-repo:
+    visibility: public
+    collaborators:
+      admin:
+        - carol
+`)
+    const configMock = mock.method(Config, 'FromPath', () => config)
+    const saveMock = mock.method(config, 'save', () => {})
+    const githubMock = mock.method(
+      GitHub,
+      'getGitHub',
+      async () =>
+        ({
+          client: {
+            repos: {listForOrg: 'inventory'},
+            pulls: {},
+            issues: {},
+            activity: {},
+            paginate: async () => []
+          }
+        }) as unknown as GitHub
     )
-    updateMembersConfig(config, selected, 'remove', 'keep')
-    assert.deepEqual(grants(), [])
-    assert.equal(config.getResources(Member).length, 1)
+    const dir = mkdtempSync(join(tmpdir(), 'collaborator-audit-'))
+    const cwd = process.cwd()
+    const env = {
+      SUBJECTS: 'outside-collaborators',
+      CUTOFF_DATE: '2026-09-01',
+      REVIEWED_USERS: 'carol',
+      // Workflow defaults, which outside collaborators do not use.
+      PUBLIC_REPO_ACCESS: 'retain',
+      ORGANIZATION_MEMBERSHIP: 'keep',
+      ALUMNI_REPOSITORY: 'alumni'
+    }
+    const original = Object.fromEntries(
+      Object.keys(env).map(key => [key, process.env[key]])
+    )
+    try {
+      Object.assign(process.env, env)
+      process.chdir(dir)
+      await runUpdateMembers()
+      assert.equal(saveMock.mock.callCount(), 1)
+      assert.deepEqual(
+        config
+          .getResources(RepositoryCollaborator)
+          .map(grant => [grant.repository, grant.username]),
+        [['private-repo', 'alice']]
+      )
+      assert.equal(config.getResources(Member).length, 1)
+      const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
+      assert.equal(report.subjects, 'outside-collaborators')
+      assert.deepEqual(report.candidates, ['carol'])
+      assert.equal(report.alumniRepository, undefined)
+      assert.doesNotMatch(
+        readFileSync('MEMBER_UPDATE_REPORT.md', 'utf8'),
+        /convert/
+      )
+    } finally {
+      process.chdir(cwd)
+      for (const [key, value] of Object.entries(original)) {
+        if (value === undefined) delete process.env[key]
+        else process.env[key] = value
+      }
+      configMock.mock.restore()
+      saveMock.mock.restore()
+      githubMock.mock.restore()
+      rmSync(dir, {recursive: true, force: true})
+    }
   })
 
   it('refuses to remove membership for outside collaborators', async () => {
