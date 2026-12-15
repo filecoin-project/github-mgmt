@@ -75,10 +75,11 @@ describe('update members', () => {
         {username: 'alice', repository: 'old-private', permission: 'read'}
       ]
     }
-    assert.deepEqual(
-      candidatesNeedingReview(['alice', 'bob'], ['ALICE'], audit),
-      ['bob']
-    )
+    assert.deepEqual(candidatesNeedingReview(['alice', 'bob'], ['ALICE']), [
+      'bob'
+    ])
+    // Required even when the scan reports no gaps.
+    assert.deepEqual(candidatesNeedingReview(['alice'], []), ['alice'])
     const report = describeMemberUpdateReport(['alice', 'bob'], ['bob'], audit)
     assert.match(report, /No config changes generated/)
     assert.match(report, /old-private/)

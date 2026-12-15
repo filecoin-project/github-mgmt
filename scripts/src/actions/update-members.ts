@@ -282,15 +282,14 @@ export function validateAlumniRepository(
   return name
 }
 
+// The scan can always miss activity (see the fixed caveats in its gaps), so
+// every candidate needs a maintainer's explicit approval before any change.
 export function candidatesNeedingReview(
   candidates: string[],
-  reviewed: string[],
-  audit: ActivityAudit
+  reviewed: string[]
 ): string[] {
   const approved = new Set(reviewed.map(name => name.toLowerCase()))
-  return audit.gaps.length
-    ? candidates.filter(name => !approved.has(name.toLowerCase()))
-    : []
+  return candidates.filter(name => !approved.has(name.toLowerCase()))
 }
 
 export function describeMemberUpdateReport(
@@ -309,7 +308,7 @@ export function describeMemberUpdateReport(
     '',
     'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select existing outside collaborators.',
     needsReview.length
-      ? 'No config changes generated: review the missing evidence, then rerun with the explicitly approved usernames in reviewed-users.'
+      ? "No config changes generated: review each candidate's evidence and the coverage gaps, then rerun with the approved usernames in reviewed-users."
       : 'Activity review satisfied for the selected users. Review the proposed grants and verify live access before any conversion.',
     '',
     '### Candidate usernames (not authorization to convert)',
@@ -395,11 +394,7 @@ export async function runUpdateMembers(): Promise<void> {
     organizationMembership
   })
 
-  const needsReview = candidatesNeedingReview(
-    selectedMembers,
-    reviewedUsers,
-    audit
-  )
+  const needsReview = candidatesNeedingReview(selectedMembers, reviewedUsers)
   const archived = audit.archivedAccess.filter(access =>
     selectedMembers.includes(access.username)
   )

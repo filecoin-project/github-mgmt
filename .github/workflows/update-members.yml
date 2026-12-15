@@ -23,7 +23,7 @@ on:
         required: false
         default: alumni
       reviewed-users:
-        description: Usernames whose missing activity evidence you have manually checked and approved
+        description: "Always required to generate changes: every candidate you have reviewed and approved (others block the run)"
         required: false
       public-repo-access:
         description: "retain: turn the user's current access to public repositories (including through teams) into direct grants. remove: drop it."
