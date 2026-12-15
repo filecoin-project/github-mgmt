@@ -45,6 +45,7 @@ function activityClient(
         html_url: 'commit-comment-url'
       }
     ],
+    listTeams: [],
     listCommits: [
       {
         author: {login: 'author'},
@@ -68,7 +69,6 @@ function activityClient(
         payload: {ref_type: 'tag', ref: 'v1'}
       }
     ],
-    listCollaborators: [{login: 'alice', role_name: 'read'}],
     ...overrides
   }
   const paginate = Object.assign(
@@ -103,6 +103,29 @@ function activityClient(
           nodes,
           pageInfo: {hasNextPage: next !== null, endCursor: next}
         })
+        if (query.includes('collaborators(affiliation: DIRECT')) {
+          if (fail === 'collaborators')
+            throw Object.assign(new Error('denied'), {status: 403})
+          return {
+            repository: {
+              collaborators: {
+                pageInfo: {hasNextPage: false, endCursor: null},
+                edges: [
+                  {
+                    node: {login: 'alice'},
+                    permissionSources: [
+                      {
+                        permission: 'READ',
+                        roleName: 'read',
+                        source: {__typename: 'Repository'}
+                      }
+                    ]
+                  }
+                ]
+              }
+            }
+          }
+        }
         if (query.includes('pullRequests(first:')) {
           if (fail === 'pullRequests')
             throw Object.assign(new Error('denied'), {status: 403})
@@ -349,13 +372,24 @@ describe('member activity evidence', () => {
         'listReviewCommentsForRepo',
         'listCommitCommentsForRepo',
         'listCommits',
-        'listRepoEvents',
-        'listCollaborators'
+        'listRepoEvents'
       ].map(key => [key, key])
     )
     let pullRequestQueries = 0
+    let collaboratorQueries = 0
     const client = {
       graphql: async (query: string) => {
+        if (query.includes('collaborators(affiliation: DIRECT')) {
+          collaboratorQueries++
+          return {
+            repository: {
+              collaborators: {
+                pageInfo: {hasNextPage: false, endCursor: null},
+                edges: []
+              }
+            }
+          }
+        }
         assert.match(query, /orderBy: \{field: UPDATED_AT, direction: DESC\}/)
         pullRequestQueries++
         return {
@@ -426,7 +460,7 @@ describe('member activity evidence', () => {
     )
     // Pull requests: one query, stopped at the first one older than the cutoff.
     assert.equal(pullRequestQueries, 1)
-    assert.equal(params.listCollaborators.affiliation, 'direct')
+    assert.equal(collaboratorQueries, 1)
   })
 
   it('counts pushes, commit authors, reviews without inline comments, releases, tags and Discussion replies', async () => {
@@ -503,7 +537,7 @@ describe('member activity evidence', () => {
   })
 
   it('does not silently treat failed Discussion or archived access queries as empty', async () => {
-    for (const endpoint of ['graphql', 'listCollaborators']) {
+    for (const endpoint of ['graphql', 'collaborators']) {
       const audit = await collectMemberActivity(
         activityClient(endpoint),
         new Date('2026-09-01'),

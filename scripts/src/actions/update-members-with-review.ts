@@ -100,7 +100,7 @@ const SUBJECT_RULES: Record<Subjects, SubjectRules> = {
       candidatesHeading:
         '### Candidate usernames (not authorization to convert)',
       archived:
-        "Grants on archived repositories aren't in the YAML, so this PR can't remove them, and they survive conversion to outside collaborator. On a private repository this access still uses a seat. Remove it in the GitHub UI or with gh (removal works without unarchiving) before converting anyone. Once archived repositories have been swept, this list should be empty."
+        "Grants on archived repositories aren't in the YAML, so this PR can't remove them, and they survive conversion to outside collaborator. On a private repository this access still uses a seat. Remove it with the Sweep Archived Repository Access workflow (https://github.com/filecoin-project/github-mgmt/blob/master/docs/INFRA_ADMIN.md#remove-access-to-archived-repositories) before converting anyone. Once archived repositories have been swept, this list should be empty."
     }
   },
   'outside-collaborators': {
@@ -116,7 +116,7 @@ const SUBJECT_RULES: Record<Subjects, SubjectRules> = {
         'Activity review satisfied for the selected users. Review the proposed grant removals.',
       candidatesHeading: '### Candidate usernames',
       archived:
-        "Grants on archived repositories aren't in the YAML, so this PR can't remove them. On a private repository this access still uses a seat. Remove it in the GitHub UI or with gh (removal works without unarchiving). Once archived repositories have been swept, this list should be empty."
+        "Grants on archived repositories aren't in the YAML, so this PR can't remove them. On a private repository this access still uses a seat. Remove it with the Sweep Archived Repository Access workflow (https://github.com/filecoin-project/github-mgmt/blob/master/docs/INFRA_ADMIN.md#remove-access-to-archived-repositories). Once archived repositories have been swept, this list should be empty."
     }
   }
 }

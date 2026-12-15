@@ -1,5 +1,6 @@
 import {GitHub} from '../../github.js'
 import env from '../../env.js'
+import {createArchivedAccessApi} from './archived-repository-access.js'
 
 const PUSH_ACTIVITY = [
   'push',
@@ -406,6 +407,7 @@ export async function collectMemberActivity(
 ): Promise<ActivityAudit> {
   const client = github.client
   const owner = env.GITHUB_ORG
+  const archivedGrants = createArchivedAccessApi(client, owner)
   const targets = new Set(usernames.map(name => name.toLowerCase()))
   const evidence: ActivityEvidence[] = []
   const failures: CollectionFailure[] = []
@@ -489,17 +491,13 @@ export async function collectMemberActivity(
 
     if (repository.archived) {
       const complete = await collect(name, 'archived access', async () => {
-        const collaborators = await client.paginate(
-          client.repos.listCollaborators,
-          // Direct grants only: owner and team access isn't removed this way.
-          {...scan.params, affiliation: 'direct'}
-        )
-        for (const collaborator of collaborators)
-          if (targets.has(collaborator.login.toLowerCase()))
+        // The same direct grants the archived-access sweep removes.
+        for (const grant of await archivedGrants.listGrants(name))
+          if (grant.kind === 'user' && targets.has(grant.name.toLowerCase()))
             archivedAccess.push({
-              username: collaborator.login.toLowerCase(),
+              username: grant.name.toLowerCase(),
               repository: name,
-              permission: collaborator.role_name ?? 'unknown'
+              permission: grant.permission
             })
       })
       if (!complete) archivedAccessComplete = false
