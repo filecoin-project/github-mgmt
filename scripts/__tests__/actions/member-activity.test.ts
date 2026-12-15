@@ -285,6 +285,118 @@ describe('member activity evidence', () => {
     }
   })
 
+  it('stops paging each source at the cutoff and sends the expected parameters', async () => {
+    const since = new Date('2026-09-01')
+    const requested: string[] = []
+    const params: Record<string, Record<string, unknown>> = {}
+    // Each source's first page ends before the cutoff; its second page must
+    // never be requested.
+    const pages: Record<string, unknown[][]> = {
+      listActivities: [
+        [
+          {activity_type: 'push', actor: {login: 'a'}, timestamp: recent},
+          {activity_type: 'push', actor: {login: 'b'}, timestamp: old}
+        ],
+        [{activity_type: 'push', actor: {login: 'c'}, timestamp: old}]
+      ],
+      listForRepo: [
+        [
+          {user: {login: 'a'}, created_at: recent, html_url: 'u'},
+          {user: {login: 'b'}, created_at: old, html_url: 'u'}
+        ],
+        [{user: {login: 'c'}, created_at: old, html_url: 'u'}]
+      ],
+      list: [[{number: 1, updated_at: old}], [{number: 2, updated_at: old}]],
+      listReleases: [
+        [
+          {
+            draft: false,
+            author: {login: 'a'},
+            created_at: old,
+            published_at: old,
+            html_url: 'u'
+          }
+        ],
+        [
+          {
+            draft: false,
+            author: {login: 'c'},
+            created_at: old,
+            published_at: old,
+            html_url: 'u'
+          }
+        ]
+      ]
+    }
+    const endpoints = Object.fromEntries(
+      [
+        ...Object.keys(pages),
+        'listForOrg',
+        'listCommentsForRepo',
+        'listReviewCommentsForRepo',
+        'listCommitCommentsForRepo',
+        'listCommits',
+        'listRepoEvents',
+        'listCollaborators'
+      ].map(key => [key, key])
+    )
+    const client = {
+      repos: endpoints,
+      pulls: endpoints,
+      issues: endpoints,
+      activity: endpoints,
+      paginate: Object.assign(
+        async (endpoint: string, request: Record<string, unknown>) => {
+          params[endpoint] = request
+          return endpoint === 'listForOrg'
+            ? [{name: 'example', visibility: 'public', archived: true}]
+            : []
+        },
+        {
+          iterator: async function* (
+            endpoint: string,
+            request: Record<string, unknown>
+          ) {
+            params[endpoint] = request
+            for (const [index, data] of (pages[endpoint] ?? [[]]).entries()) {
+              requested.push(`${endpoint} page ${index + 1}`)
+              yield {data}
+            }
+          }
+        }
+      )
+    }
+    await collectMemberActivity(
+      {client} as unknown as GitHub,
+      since,
+      ['a'],
+      ['example']
+    )
+    assert.deepEqual(requested.sort(), [
+      'list page 1',
+      'listActivities page 1',
+      'listForRepo page 1',
+      'listReleases page 1'
+    ])
+    const sinceIso = since.toISOString()
+    assert.equal(params.listCommentsForRepo.since, sinceIso)
+    assert.equal(params.listReviewCommentsForRepo.since, sinceIso)
+    assert.equal(params.listCommits.since, sinceIso)
+    assert.deepEqual(
+      [
+        params.listForRepo.state,
+        params.listForRepo.sort,
+        params.listForRepo.direction
+      ],
+      ['all', 'created', 'desc']
+    )
+    assert.deepEqual(
+      [params.list.state, params.list.sort, params.list.direction],
+      ['all', 'updated', 'desc']
+    )
+    assert.equal(params.listCollaborators.affiliation, 'direct')
+  })
+
   it('counts pushes, commit authors, reviews without inline comments, releases, tags and Discussion replies', async () => {
     const calls: Calls = {discussionCursors: [], overflow: []}
     const audit = await collectMemberActivity(
