@@ -16,16 +16,26 @@ export type ActivityAudit = {
   archivedAccessComplete?: boolean
 }
 
-type DiscussionNode = {
+type Post = {
   id: string
   author: {login: string} | null
   createdAt: string
   url: string
 }
-type Connection = {
-  nodes: DiscussionNode[]
+type Page<T> = {
+  nodes: T[]
   pageInfo: {hasNextPage: boolean; endCursor: string | null}
 }
+type DiscussionComment = Post & {replies: Page<Post>}
+type Discussion = Post & {updatedAt: string; comments: Page<DiscussionComment>}
+
+const POST = 'id author { login } createdAt url'
+const PAGE_INFO = 'pageInfo { hasNextPage endCursor }'
+const REPLIES = `replies(first: 50) { nodes { ${POST} } ${PAGE_INFO} }`
+const COMMENTS = `comments(first: 50) { nodes { ${POST} ${REPLIES} } ${PAGE_INFO} }`
+// Newest-updated first, so the scan can stop at the cutoff. A new comment or
+// reply moves a discussion's updatedAt.
+const DISCUSSIONS = `query($owner: String!, $repo: String!, $cursor: String) { repository(owner: $owner, name: $repo) { discussions(first: 25, after: $cursor, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { ${POST} updatedAt ${COMMENTS} } ${PAGE_INFO} } } }`
 
 export async function collectMemberActivity(
   github: GitHub,
@@ -43,6 +53,7 @@ export async function collectMemberActivity(
     archivedAccessComplete: true
   }
   const targets = new Set(usernames.map(name => name.toLowerCase()))
+  const unattributed = new Map<string, number>()
   const nonPublic = new Map<string, string>()
   const client = github.client
   const owner = env.GITHUB_ORG
@@ -76,9 +87,7 @@ export async function collectMemberActivity(
       url = ''
     }
     if (!username) {
-      audit.gaps.push(
-        `${repository}: ${kind} has no attributable GitHub account${url ? ` (${url})` : ''}.`
-      )
+      unattributed.set(repository, (unattributed.get(repository) ?? 0) + 1)
       return
     }
     if (targets.has(username.toLowerCase()))
@@ -226,28 +235,6 @@ export async function collectMemberActivity(
           break
       }
     })
-    await collect(`${label} authored commits`, async () => {
-      const branches = await client.paginate(client.repos.listBranches, params)
-      const seen = new Set<string>()
-      for (const branch of branches) {
-        const commits = await client.paginate(client.repos.listCommits, {
-          ...params,
-          sha: branch.name,
-          since: since.toISOString()
-        })
-        for (const commit of commits) {
-          if (seen.has(commit.sha)) continue
-          seen.add(commit.sha)
-          record(
-            repo,
-            'authored commit',
-            commit.author?.login,
-            commit.commit.author?.date,
-            commit.html_url
-          )
-        }
-      }
-    })
     await collect(`${label} releases`, async () => {
       const releases = await client.paginate(client.repos.listReleases, params)
       for (const release of releases) {
@@ -281,41 +268,59 @@ export async function collectMemberActivity(
     })
     if (repository.has_discussions)
       await collect(`${label} Discussions`, async () => {
-        async function comments(id: string, replies = false): Promise<void> {
-          let cursor: string | null = null
-          do {
-            const field = replies ? 'replies' : 'comments'
-            const type = replies ? 'DiscussionComment' : 'Discussion'
-            const response: {node: Record<string, Connection>} =
+        // Pages a connection past the first page fetched with its parent.
+        async function rest<T extends Post>(
+          id: string,
+          type: 'Discussion' | 'DiscussionComment',
+          field: 'comments' | 'replies',
+          selection: string,
+          cursor: string | null,
+          handle: (node: T) => Promise<void>
+        ): Promise<void> {
+          while (cursor) {
+            const response: {node: Record<string, Page<T>>} =
               await client.graphql(
-                `query($id: ID!, $cursor: String) { node(id: $id) { ... on ${type} { ${field}(first: 100, after: $cursor) { nodes { id author { login } createdAt url } pageInfo { hasNextPage endCursor } } } } }`,
+                `query($id: ID!, $cursor: String) { node(id: $id) { ... on ${type} { ${field}(first: 50, after: $cursor) { nodes { ${selection} } ${PAGE_INFO} } } } }`,
                 {id, cursor}
               )
-            const connection = response.node[field]
-            for (const comment of connection.nodes) {
-              record(
-                repo,
-                'Discussion comment',
-                comment.author?.login,
-                comment.createdAt,
-                comment.url
-              )
-              if (!replies) await comments(comment.id, true)
-            }
-            cursor = connection.pageInfo.hasNextPage
-              ? connection.pageInfo.endCursor
-              : null
-          } while (cursor)
+            const page = response.node[field]
+            for (const node of page.nodes) await handle(node)
+            cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
+          }
+        }
+        async function reply(post: Post): Promise<void> {
+          record(
+            repo,
+            'Discussion comment',
+            post.author?.login,
+            post.createdAt,
+            post.url
+          )
+        }
+        async function comment(post: DiscussionComment): Promise<void> {
+          await reply(post)
+          for (const node of post.replies.nodes) await reply(node)
+          if (post.replies.pageInfo.hasNextPage)
+            await rest(
+              post.id,
+              'DiscussionComment',
+              'replies',
+              POST,
+              post.replies.pageInfo.endCursor,
+              reply
+            )
         }
         let cursor: string | null = null
         do {
-          const response: {repository: {discussions: Connection}} =
-            await client.graphql(
-              'query($owner: String!, $repo: String!, $cursor: String) { repository(owner: $owner, name: $repo) { discussions(first: 100, after: $cursor) { nodes { id author { login } createdAt url } pageInfo { hasNextPage endCursor } } } }',
-              {owner, repo, cursor}
-            )
-          const connection = response.repository.discussions
-          for (const discussion of connection.nodes) {
+          const response: {repository: {discussions: Page<Discussion>}} =
+            await client.graphql(DISCUSSIONS, {owner, repo, cursor})
+          const page = response.repository.discussions
+          cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
+          for (const discussion of page.nodes) {
+            if (new Date(discussion.updatedAt) < since) {
+              cursor = null
+              break
+            }
             record(
               repo,
               'Discussion opened',
@@ -323,11 +328,17 @@ export async function collectMemberActivity(
               discussion.createdAt,
               discussion.url
             )
-            await comments(discussion.id)
+            for (const node of discussion.comments.nodes) await comment(node)
+            if (discussion.comments.pageInfo.hasNextPage)
+              await rest(
+                discussion.id,
+                'Discussion',
+                'comments',
+                `${POST} ${REPLIES}`,
+                discussion.comments.pageInfo.endCursor,
+                comment
+              )
           }
-          cursor = connection.pageInfo.hasNextPage
-            ? connection.pageInfo.endCursor
-            : null
         } while (cursor)
       })
     if (repository.archived) {
@@ -348,7 +359,15 @@ export async function collectMemberActivity(
       if (!complete) audit.archivedAccessComplete = false
     }
   }
-  audit.gaps = [...new Set(audit.gaps)].sort()
+  // Fixed caveats and collection failures come first, so a report that shows
+  // only the first lines never drops them in favour of per-repository counts.
+  for (const [repository, count] of [...unattributed].sort(([a], [b]) =>
+    a.localeCompare(b)
+  ))
+    audit.gaps.push(
+      `${repository}: ${count} item${count === 1 ? '' : 's'} in the window ${count === 1 ? 'has' : 'have'} no attributable GitHub account.`
+    )
+  audit.gaps = [...new Set(audit.gaps)]
   audit.evidence.sort((a, b) => b.createdAt.localeCompare(a.createdAt))
   return audit
 }

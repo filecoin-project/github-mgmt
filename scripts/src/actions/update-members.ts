@@ -331,6 +331,9 @@ export function describeMemberUpdateReport(
     '',
     '### Coverage requiring manual verification',
     ...audit.gaps.slice(0, 50).map(gap => `- ${gap}`),
+    ...(audit.gaps.length > 50
+      ? [`- ${audit.gaps.length - 50} more lines are in MEMBER_ACTIVITY.json.`]
+      : []),
     '',
     '### Archived access: unresolved',
     'Archived grants are not in the YAML, so this proposal cannot remove them; they are removed separately (https://github.com/filecoin-project/github-mgmt/issues/259). Effective access can include owner/base-role access. Verify live access before conversion. Absence from YAML is not proof of no access.',

@@ -3,11 +3,19 @@ import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
 import {GitHub} from '../../src/github.js'
 import {collectMemberActivity} from '../../src/actions/shared/member-activity.js'
+import {describeMemberUpdateReport} from '../../src/actions/update-members.js'
 
 const recent = '2026-12-01T12:00:00Z'
 const old = '2020-01-01T00:00:00Z'
 
-function activityClient(fail?: string, visibility = 'public'): GitHub {
+type Calls = {discussionCursors: (string | undefined)[]}
+
+function activityClient(
+  fail?: string,
+  visibility = 'public',
+  overrides: Record<string, unknown[]> = {},
+  calls: Calls = {discussionCursors: []}
+): GitHub {
   const rows: Record<string, unknown[]> = {
     listForOrg: [
       {
@@ -47,15 +55,6 @@ function activityClient(fail?: string, visibility = 'public'): GitHub {
       },
       {user: {login: 'pending'}, state: 'PENDING'}
     ],
-    listBranches: [{name: 'main'}, {name: 'feature'}],
-    listCommits: [
-      {
-        sha: 'abc',
-        author: {login: 'author'},
-        commit: {author: {date: recent}},
-        html_url: 'commit-url'
-      }
-    ],
     listReleases: [
       {
         draft: false,
@@ -72,7 +71,8 @@ function activityClient(fail?: string, visibility = 'public'): GitHub {
         payload: {ref_type: 'tag', ref: 'v1'}
       }
     ],
-    listCollaborators: [{login: 'alice', role_name: 'read'}]
+    listCollaborators: [{login: 'alice', role_name: 'read'}],
+    ...overrides
   }
   const paginate = Object.assign(
     async (endpoint: string) => {
@@ -102,33 +102,66 @@ function activityClient(fail?: string, visibility = 'public'): GitHub {
           nodes,
           pageInfo: {hasNextPage: next !== null, endCursor: next}
         })
-        if (query.includes('discussions(first:'))
+        if (query.includes('discussions(first:')) {
+          assert.match(query, /orderBy: \{field: UPDATED_AT, direction: DESC\}/)
+          calls.discussionCursors.push(vars.cursor)
+          if (vars.cursor === 'page3') throw new Error('read past the cutoff')
+          if (vars.cursor === 'page2')
+            return {
+              repository: {
+                discussions: connection(
+                  [
+                    {
+                      id: 'stale',
+                      author: {login: 'stale'},
+                      createdAt: old,
+                      updatedAt: old,
+                      url: 'stale-url',
+                      comments: connection([])
+                    }
+                  ],
+                  'page3'
+                )
+              }
+            }
           return {
             repository: {
-              discussions: connection([
-                {
-                  id: 'discussion',
-                  author: {login: 'discusser'},
-                  createdAt: old,
-                  url: 'discussion-url'
-                }
-              ])
+              discussions: connection(
+                [
+                  {
+                    id: 'discussion',
+                    author: {login: 'discusser'},
+                    createdAt: old,
+                    updatedAt: recent,
+                    url: 'discussion-url',
+                    comments: connection([
+                      {
+                        id: 'comment',
+                        author: {login: 'discussion-commenter'},
+                        createdAt: old,
+                        url: 'old-comment',
+                        replies: connection(
+                          [
+                            {
+                              id: 'nested',
+                              author: {login: 'nested-replier'},
+                              createdAt: recent,
+                              url: 'nested-url'
+                            }
+                          ],
+                          'replies2'
+                        )
+                      }
+                    ])
+                  }
+                ],
+                'page2'
+              )
             }
           }
-        if (vars.id === 'discussion')
-          return {
-            node: {
-              comments: connection([
-                {
-                  id: 'comment',
-                  author: {login: 'discussion-commenter'},
-                  createdAt: old,
-                  url: 'old-comment'
-                }
-              ])
-            }
-          }
-        if (!vars.cursor) return {node: {replies: connection([], 'page2')}}
+        }
+        assert.equal(vars.id, 'comment')
+        assert.equal(vars.cursor, 'replies2')
         return {
           node: {
             replies: connection([
@@ -161,39 +194,44 @@ describe('member activity evidence', () => {
     assert.equal(audit.archivedAccess[0]?.repository, 'Non-public repository 1')
     assert.doesNotMatch(JSON.stringify(audit), /review-url|example/)
   })
-  it('counts reviews without inline comments, authors separately from pushers, releases, tags and paginated Discussion replies', async () => {
+  it('counts pushes, reviews without inline comments, releases, tags and Discussion replies', async () => {
+    const calls: Calls = {discussionCursors: []}
     const audit = await collectMemberActivity(
-      activityClient(),
+      activityClient(undefined, 'public', {}, calls),
       new Date('2026-09-01'),
       [
         'reviewer',
         'pending',
-        'author',
         'pusher',
         'publisher',
         'tagger',
+        'nested-replier',
         'replier',
+        'discusser',
+        'stale',
         'alice'
       ],
       ['example']
     )
     for (const username of [
       'reviewer',
-      'author',
       'pusher',
       'publisher',
       'tagger',
+      'nested-replier',
       'replier'
     ])
       assert.ok(
         audit.evidence.some(item => item.username === username),
         username
       )
-    assert.equal(
-      audit.evidence.filter(item => item.username === 'author').length,
-      1
-    )
-    assert.ok(!audit.evidence.some(item => item.username === 'pending'))
+    for (const username of ['pending', 'discusser', 'stale'])
+      assert.ok(
+        !audit.evidence.some(item => item.username === username),
+        username
+      )
+    // Stops at the first discussion last updated before the cutoff.
+    assert.deepEqual(calls.discussionCursors, [null, 'page2'])
     assert.deepEqual(audit.archivedAccess, [
       {username: 'alice', repository: 'example', permission: 'read'}
     ])
@@ -204,7 +242,7 @@ describe('member activity evidence', () => {
     const audit = await collectMemberActivity(
       activityClient('listReviews'),
       new Date('2026-09-01'),
-      ['reviewer', 'author'],
+      ['reviewer', 'pusher'],
       ['example', 'hidden']
     )
     assert.ok(
@@ -213,7 +251,7 @@ describe('member activity evidence', () => {
       )
     )
     assert.ok(audit.gaps.some(gap => gap.includes('hidden')))
-    assert.ok(audit.evidence.some(item => item.username === 'author'))
+    assert.ok(audit.evidence.some(item => item.username === 'pusher'))
   })
 
   it('does not silently treat failed Discussion or archived access queries as empty', async () => {
@@ -226,5 +264,34 @@ describe('member activity evidence', () => {
       )
       assert.ok(audit.gaps.some(gap => gap.includes('collection failed')))
     }
+  })
+
+  it('lists caveats and failures before per-repository counts of unattributed items', async () => {
+    const audit = await collectMemberActivity(
+      activityClient('listReviews', 'public', {
+        listForRepo: Array.from({length: 60}, (_, i) => ({
+          user: null,
+          created_at: recent,
+          html_url: `ghost-${i}`
+        }))
+      }),
+      new Date('2026-09-01'),
+      ['alice'],
+      ['example']
+    )
+    assert.match(audit.gaps[0], /Tag creation/)
+    assert.match(audit.gaps[1], /Deleted or inaccessible/)
+    assert.match(audit.gaps[2], /submitted reviews: collection failed/)
+    assert.deepEqual(
+      audit.gaps.filter(gap => gap.includes('no attributable')),
+      ['example: 60 items in the window have no attributable GitHub account.']
+    )
+    const report = describeMemberUpdateReport(['alice'], ['alice'], {
+      ...audit,
+      gaps: [...audit.gaps, ...Array.from({length: 60}, (_, i) => `r${i}`)]
+    })
+    assert.match(report, /submitted reviews: collection failed/)
+    assert.match(report, /Tag creation/)
+    assert.match(report, /- 14 more lines are in MEMBER_ACTIVITY.json/)
   })
 })
