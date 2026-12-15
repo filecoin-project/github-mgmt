@@ -169,6 +169,29 @@ const SOURCES: Source[] = [
     }
   },
   {
+    // Credits the author when someone else pushed or merged their commits.
+    label: 'commit authors',
+    async collect({client, params, since, record}) {
+      try {
+        // Default branch only: walking every branch is too costly.
+        const commits = await client.paginate(client.repos.listCommits, {
+          ...params,
+          since: since.toISOString()
+        })
+        for (const commit of commits)
+          record(
+            'authored commit',
+            commit.author?.login,
+            commit.commit.author?.date,
+            commit.html_url
+          )
+      } catch (error) {
+        // GitHub answers 409 for an empty repository.
+        if ((error as {status?: number}).status !== 409) throw error
+      }
+    }
+  },
+  {
     label: 'releases',
     async collect({client, params, record}) {
       const releases = await client.paginate(client.repos.listReleases, params)

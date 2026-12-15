@@ -55,6 +55,13 @@ function activityClient(
       },
       {user: {login: 'pending'}, state: 'PENDING'}
     ],
+    listCommits: [
+      {
+        author: {login: 'author'},
+        commit: {author: {date: recent}},
+        html_url: 'commit-url'
+      }
+    ],
     listReleases: [
       {
         draft: false,
@@ -78,6 +85,10 @@ function activityClient(
     async (endpoint: string) => {
       if (endpoint === fail)
         throw Object.assign(new Error('denied'), {status: 403})
+      if (`${endpoint}:409` === fail)
+        throw Object.assign(new Error('Git Repository is empty.'), {
+          status: 409
+        })
       return rows[endpoint] ?? []
     },
     {
@@ -254,7 +265,27 @@ describe('member activity evidence', () => {
     assert.deepEqual(audit.archivedAccess, [])
     assert.doesNotMatch(JSON.stringify(audit), /example/)
   })
-  it('counts pushes, reviews without inline comments, releases, tags and Discussion replies', async () => {
+  it('treats an empty repository as having no commits, not as a failure', async () => {
+    for (const [fail, failed] of [
+      ['listCommits:409', false],
+      ['listCommits', true]
+    ] as const) {
+      const audit = await collectMemberActivity(
+        activityClient(fail),
+        new Date('2026-09-01'),
+        ['pusher'],
+        ['example']
+      )
+      assert.equal(
+        audit.gaps.some(gap => gap.includes('commit authors')),
+        failed,
+        fail
+      )
+      assert.ok(audit.evidence.some(item => item.username === 'pusher'))
+    }
+  })
+
+  it('counts pushes, commit authors, reviews without inline comments, releases, tags and Discussion replies', async () => {
     const calls: Calls = {discussionCursors: [], overflow: []}
     const audit = await collectMemberActivity(
       activityClient(undefined, 'public', {}, calls),
@@ -263,6 +294,7 @@ describe('member activity evidence', () => {
         'reviewer',
         'pending',
         'pusher',
+        'author',
         'publisher',
         'tagger',
         'nested-replier',
@@ -278,6 +310,7 @@ describe('member activity evidence', () => {
     for (const username of [
       'reviewer',
       'pusher',
+      'author',
       'publisher',
       'tagger',
       'nested-replier',
