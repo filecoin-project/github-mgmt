@@ -153,30 +153,18 @@ const SOURCES: Source[] = [
   {
     label: 'submitted reviews',
     async collect({client, params, since, record}) {
-      // Include old PRs: a recent review need not be on a recently opened PR.
-      for await (const {data} of client.paginate.iterator(client.pulls.list, {
-        ...params,
-        state: 'all',
-        sort: 'updated',
-        direction: 'desc'
-      })) {
-        for (const pull of data) {
-          if (new Date(pull.updated_at) < since) continue
-          const reviews = await client.paginate(client.pulls.listReviews, {
-            ...params,
-            pull_number: pull.number
-          })
-          for (const review of reviews)
-            record(
-              'submitted review',
-              review.user?.login,
-              review.submitted_at,
-              review.html_url
-            )
-        }
-        if (data.length && new Date(data[data.length - 1].updated_at) < since)
-          break
-      }
+      for await (const review of pullRequestReviews(
+        client,
+        params.owner,
+        params.repo,
+        since
+      ))
+        record(
+          'submitted review',
+          review.author?.login,
+          review.submittedAt,
+          review.url
+        )
     }
   },
   {
@@ -288,32 +276,73 @@ const DISCUSSIONS = `query($owner: String!, $repo: String!, $cursor: String) { r
 // Every discussion, comment and reply in discussions updated since `since`.
 // Comments and replies come nested in the discussions query; only a
 // connection with more than one page needs its own queries.
+// Every node of a connection that came nested in a larger query: the first
+// page as given, then any further pages fetched through the parent's id.
+async function* remainingPages<T>(
+  client: Client,
+  parent: {id: string; type: string; field: string},
+  fields: string,
+  first: Page<T>
+): AsyncGenerator<T> {
+  yield* first.nodes
+  let cursor = first.pageInfo.hasNextPage ? first.pageInfo.endCursor : null
+  while (cursor) {
+    const {id, type, field} = parent
+    const response: {node: Record<string, Page<T>>} = await client.graphql(
+      `query($id: ID!, $cursor: String) { node(id: $id) { ... on ${type} { ${field}(first: 50, after: $cursor) { nodes { ${fields} } ${PAGE_INFO} } } } }`,
+      {id, cursor}
+    )
+    const page = response.node[field]
+    yield* page.nodes
+    cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
+  }
+}
+
+type Review = {
+  author: {login: string} | null
+  submittedAt: string | null
+  url: string
+}
+type PullRequest = {id: string; updatedAt: string; reviews: Page<Review>}
+
+const REVIEW = 'author { login } submittedAt url'
+// Newest-updated first, so the scan can stop at the cutoff. A submitted
+// review moves a pull request's updatedAt. Includes old pull requests: a
+// recent review need not be on a recently opened one.
+const PULL_REQUESTS = `query($owner: String!, $repo: String!, $cursor: String) { repository(owner: $owner, name: $repo) { pullRequests(first: 50, after: $cursor, orderBy: {field: UPDATED_AT, direction: DESC}) { nodes { id updatedAt reviews(first: 100) { nodes { ${REVIEW} } ${PAGE_INFO} } } ${PAGE_INFO} } } }`
+
+// Every review on pull requests updated since `since`, one query per 50 pull
+// requests instead of one request per pull request.
+async function* pullRequestReviews(
+  client: Client,
+  owner: string,
+  repo: string,
+  since: Date
+): AsyncGenerator<Review> {
+  let cursor: string | null = null
+  do {
+    const response: {repository: {pullRequests: Page<PullRequest>}} =
+      await client.graphql(PULL_REQUESTS, {owner, repo, cursor})
+    const page = response.repository.pullRequests
+    for (const pull of page.nodes) {
+      if (new Date(pull.updatedAt) < since) return
+      yield* remainingPages(
+        client,
+        {id: pull.id, type: 'PullRequest', field: 'reviews'},
+        REVIEW,
+        pull.reviews
+      )
+    }
+    cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
+  } while (cursor)
+}
+
 async function* discussionPosts(
   client: Client,
   owner: string,
   repo: string,
   since: Date
 ): AsyncGenerator<{kind: string; post: Post}> {
-  async function* remainingPages<T>(
-    id: string,
-    type: 'Discussion' | 'DiscussionComment',
-    field: 'comments' | 'replies',
-    fields: string,
-    first: Page<T>
-  ): AsyncGenerator<T> {
-    yield* first.nodes
-    let cursor = first.pageInfo.hasNextPage ? first.pageInfo.endCursor : null
-    while (cursor) {
-      const response: {node: Record<string, Page<T>>} = await client.graphql(
-        `query($id: ID!, $cursor: String) { node(id: $id) { ... on ${type} { ${field}(first: 50, after: $cursor) { nodes { ${fields} } ${PAGE_INFO} } } } }`,
-        {id, cursor}
-      )
-      const page = response.node[field]
-      yield* page.nodes
-      cursor = page.pageInfo.hasNextPage ? page.pageInfo.endCursor : null
-    }
-  }
-
   let cursor: string | null = null
   do {
     const response: {repository: {discussions: Page<Discussion>}} =
@@ -323,17 +352,15 @@ async function* discussionPosts(
       if (new Date(discussion.updatedAt) < since) return
       yield {kind: 'Discussion opened', post: discussion}
       for await (const comment of remainingPages(
-        discussion.id,
-        'Discussion',
-        'comments',
+        client,
+        {id: discussion.id, type: 'Discussion', field: 'comments'},
         COMMENT,
         discussion.comments
       )) {
         yield {kind: 'Discussion comment', post: comment}
         for await (const reply of remainingPages(
-          comment.id,
-          'DiscussionComment',
-          'replies',
+          client,
+          {id: comment.id, type: 'DiscussionComment', field: 'replies'},
           POST,
           comment.replies
         ))

@@ -45,16 +45,6 @@ function activityClient(
         html_url: 'commit-comment-url'
       }
     ],
-    list: [{number: 1, created_at: old, updated_at: recent}],
-    listReviews: [
-      {
-        user: {login: 'reviewer'},
-        state: 'APPROVED',
-        submitted_at: recent,
-        html_url: 'review-url'
-      },
-      {user: {login: 'pending'}, state: 'PENDING'}
-    ],
     listCommits: [
       {
         author: {login: 'author'},
@@ -113,6 +103,30 @@ function activityClient(
           nodes,
           pageInfo: {hasNextPage: next !== null, endCursor: next}
         })
+        if (query.includes('pullRequests(first:')) {
+          if (fail === 'pullRequests')
+            throw Object.assign(new Error('denied'), {status: 403})
+          // An old pull request with a recent review; a pending review has no
+          // submittedAt.
+          return {
+            repository: {
+              pullRequests: connection([
+                {
+                  id: 'pull',
+                  updatedAt: recent,
+                  reviews: connection([
+                    {
+                      author: {login: 'reviewer'},
+                      submittedAt: recent,
+                      url: 'review-url'
+                    },
+                    {author: {login: 'pending'}, submittedAt: null, url: ''}
+                  ])
+                }
+              ])
+            }
+          }
+        }
         if (query.includes('discussions(first:')) {
           assert.match(query, /orderBy: \{field: UPDATED_AT, direction: DESC\}/)
           calls.discussionCursors.push(vars.cursor)
@@ -256,7 +270,7 @@ describe('member activity evidence', () => {
   })
   it('does not scan or name repositories outside the config', async () => {
     const audit = await collectMemberActivity(
-      activityClient('listReviews', 'private'),
+      activityClient('pullRequests', 'private'),
       new Date('2026-09-01'),
       ['reviewer', 'alice'],
       []
@@ -306,7 +320,6 @@ describe('member activity evidence', () => {
         ],
         [{user: {login: 'c'}, created_at: old, html_url: 'u'}]
       ],
-      list: [[{number: 1, updated_at: old}], [{number: 2, updated_at: old}]],
       listReleases: [
         [
           {
@@ -340,7 +353,29 @@ describe('member activity evidence', () => {
         'listCollaborators'
       ].map(key => [key, key])
     )
+    let pullRequestQueries = 0
     const client = {
+      graphql: async (query: string) => {
+        assert.match(query, /orderBy: \{field: UPDATED_AT, direction: DESC\}/)
+        pullRequestQueries++
+        return {
+          repository: {
+            pullRequests: {
+              nodes: [
+                {
+                  id: 'p',
+                  updatedAt: old,
+                  reviews: {
+                    nodes: [],
+                    pageInfo: {hasNextPage: false, endCursor: null}
+                  }
+                }
+              ],
+              pageInfo: {hasNextPage: true, endCursor: 'next'}
+            }
+          }
+        }
+      },
       repos: endpoints,
       pulls: endpoints,
       issues: endpoints,
@@ -373,7 +408,6 @@ describe('member activity evidence', () => {
       ['example']
     )
     assert.deepEqual(requested.sort(), [
-      'list page 1',
       'listActivities page 1',
       'listForRepo page 1',
       'listReleases page 1'
@@ -390,10 +424,8 @@ describe('member activity evidence', () => {
       ],
       ['all', 'created', 'desc']
     )
-    assert.deepEqual(
-      [params.list.state, params.list.sort, params.list.direction],
-      ['all', 'updated', 'desc']
-    )
+    // Pull requests: one query, stopped at the first one older than the cutoff.
+    assert.equal(pullRequestQueries, 1)
     assert.equal(params.listCollaborators.affiliation, 'direct')
   })
 
@@ -455,7 +487,7 @@ describe('member activity evidence', () => {
 
   it('records inaccessible sources and repositories as failures, preserving other positive evidence', async () => {
     const audit = await collectMemberActivity(
-      activityClient('listReviews'),
+      activityClient('pullRequests'),
       new Date('2026-09-01'),
       ['reviewer', 'pusher'],
       ['example', 'hidden']
@@ -484,7 +516,7 @@ describe('member activity evidence', () => {
 
   it('summarises failures by source and counts unattributed items per repository', async () => {
     const audit = await collectMemberActivity(
-      activityClient('listReviews', 'public', {
+      activityClient('pullRequests', 'public', {
         listForRepo: Array.from({length: 60}, (_, i) => ({
           user: null,
           created_at: recent,
