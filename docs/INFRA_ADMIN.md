@@ -57,6 +57,20 @@ An org owner could simply remove the person in GitHub and run [Sync]. We use a P
 4. A maintainer runs [Sync](#sync-from-github) from `master`. Check that the **Sync (filecoin-project)** and **Push** jobs succeed and that the member no longer appears in `github/filecoin-project.yml`.
 5. The organization owner posts the screenshot and the Sync run link in the original PR. [Example removal](https://github.com/filecoin-project/github-mgmt/pull/66)
 
+### Remove access to archived repositories
+
+Archived repositories are reduced to `archived: true` in the config, so their collaborator and team grants are not in YAML and a PR cannot remove them. GitHub allows removing access on an archived repository without unarchiving it; only adding access is refused. [Sweep Archived Repository Access] removes every direct collaborator grant and team grant on an organization's archived repositories and reports each one on a tracking issue.
+
+1. Open a tracking issue in this repository. The workflow checks that it is an open, unlocked issue before changing anything.
+2. Run [Sweep Archived Repository Access in Actions](https://github.com/filecoin-project/github-mgmt/actions/workflows/sweep-archived-repository-access.yml) with `tracking-issue-number` and `dry-run=true` (the default). `organization` defaults to this repository's owner. The dry run uses the [read] environment and the read-only App, changes nothing, and comments on the tracking issue with every grant it would remove and the alumni candidates. Teams whose access comes from an organization role, such as security managers, hold no repository grant and are skipped.
+3. Review the dry-run comment. Set `repositories` to a few archived repositories to sweep a small batch first.
+4. Run it again from the default branch with `dry-run=false`. It uses the [write-allow-destroy] environment and the read-write App, so a reviewer must approve it; compare the request with the dry-run comment before approving. The run removes each grant, re-reads each repository to confirm, and comments the result for every grant on the tracking issue. That comment is the record for restoring a grant removed by mistake: unarchive the repository and add the grant back. Removing a user also [deletes their fork, unassigns them from issues and unstars the repository](https://docs.github.com/en/rest/collaborators/collaborators#remove-a-repository-collaborator); restoring the grant does not undo that. Failed or unconfirmed removals fail the run and are marked in the comment. Each grant is written to `journal.tsv` and the job log before it is removed and again with its outcome, so a cancelled run still leaves a record; the journal and `grants.tsv` are uploaded as an artifact for 90 days.
+5. Run [Sync]. Terraform carries an archived repository's grants over from state, and [Plan] and [Apply] do not refresh, so removed grants stay in state without effect until Sync drops them.
+6. Once every archived repository has been swept, decide on alumni access. Alumni candidates are users who, once the grants are removed, have no organization membership and no direct grant on a non-archived repository. Use the list from a dry run over every archived repository: a removal run only sees grants that are still there, so users removed by an earlier run are not listed again. To give them read access to an alumni repository, open a PR adding them under `repositories.<alumni-repository>.collaborators.pull`. Apply invites each one as an outside collaborator. Sync keeps a pending invitation in the config and drops it once the invitation expires unaccepted.
+7. Close the tracking issue once the removals are verified, Sync has run, and the alumni PR is merged or declined.
+
+Dry runs use [read] and its `RO_GITHUB_APP_*` secrets. Removals use [write-allow-destroy] with `ALLOW_DESTROY=true` and its `RW_GITHUB_APP_*` secrets (ID, installation ID and PEM); the read-write App's Administration and Members write permissions are the ones Apply uses to remove collaborators and team access. Neither uses AWS. [#259](https://github.com/filecoin-project/github-mgmt/issues/259) tracks the first sweep.
+
 ## Sync from GitHub
 
 [Sync] is scheduled for Sundays at 00:00 UTC. For a manual run, open [Sync in Actions](https://github.com/filecoin-project/github-mgmt/actions/workflows/sync.yml) and select **Run workflow** on `master`. Leave `workspaces` blank or enter `filecoin-project`. Keep `lock=true` and `refresh=false`. This setting skips the optional pre-import refresh; [Sync] still refreshes the Terraform state after importing.
@@ -124,3 +138,5 @@ Verify the workspace and match the lock path from the error to the state lock ob
 [read]: https://github.com/filecoin-project/github-mgmt/settings/environments/15158006829/edit
 [write]: https://github.com/filecoin-project/github-mgmt/settings/environments/15158015127/edit
 [push]: https://github.com/filecoin-project/github-mgmt/settings/environments/15157616870/edit
+[Sweep Archived Repository Access]: ../.github/workflows/sweep-archived-repository-access.yml
+[write-allow-destroy]: https://github.com/filecoin-project/github-mgmt/settings/environments/30655002828/edit
