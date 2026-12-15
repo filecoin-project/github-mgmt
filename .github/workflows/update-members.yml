@@ -255,6 +255,16 @@ jobs:
               echo "Alumni repository (direct pull): ${ALUMNI_REPOSITORY:-not set}"
               echo 'For staged cleanup, apply and verify grants while retaining membership (grants on archived repositories are not in the YAML, so remove them directly in the GitHub UI or with gh, which works without unarchiving); only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
             fi
+            echo
+            echo 'Before any change is applied (policy: https://github.com/filecoin-project/github-mgmt/issues/169):'
+            echo '- [ ] Notice: @mention each affected user in plain text in a comment on this PR, with the earliest time changes will be applied, at least 24 hours later.'
+            if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
+              echo '- [ ] Exceptions: restore the grants being kept in this PR and record the reason and owner here.'
+            else
+              echo '- [ ] Exceptions: restore the membership, teams and grants being kept, and add a `# KEEP: reason; owner @login` comment on the membership entry.'
+            fi
+            echo '- [ ] Who keeps a seat: run Access Report and list the remaining members and outside collaborators with private access here.'
+            echo '- [ ] Record: attach MEMBER_ACTIVITY.json from the run above to this PR.'
           } > "${body}"
 
           title="Update members for ${ORGANIZATION}"

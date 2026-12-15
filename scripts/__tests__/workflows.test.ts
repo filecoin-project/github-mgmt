@@ -662,6 +662,44 @@ describe('workflows', () => {
     }
   })
 
+  it('puts the #169 checklist in Update Members pull requests for both subjects', () => {
+    const run = workflow('update-members.yml').jobs.update.steps.find(
+      step => step.name === 'Create draft pull request'
+    )!.run!
+    // Only the block that writes the body; never the git and gh calls.
+    const block = run.slice(
+      run.indexOf('public_repo_access='),
+      run.indexOf('} > "${body}"') + '} > "${body}"'.length
+    )
+    assert.doesNotMatch(block, /\bgit |\bgh /)
+    const dir = mkdtempSync(join(tmpdir(), 'pr-body-'))
+    try {
+      for (const [subjects, exception] of [
+        ['members', /add a `# KEEP: reason; owner @login` comment/],
+        ['outside-collaborators', /restore the grants being kept/]
+      ] as const) {
+        const body = join(dir, subjects)
+        execFileSync(
+          'bash',
+          [
+            '-eo',
+            'pipefail',
+            '-c',
+            `git() { exit 99; }; gh() { exit 99; }; body=${JSON.stringify(body)}\n${block}`
+          ],
+          {cwd: dir, env: {...process.env, SUBJECTS: subjects}}
+        )
+        const text = readFileSync(body, 'utf8')
+        assert.match(text, /- \[ \] Notice: @mention each affected user/)
+        assert.match(text, exception)
+        assert.match(text, /- \[ \] Who keeps a seat: run Access Report/)
+        assert.match(text, /- \[ \] Record: attach MEMBER_ACTIVITY.json/)
+      }
+    } finally {
+      rmSync(dir, {recursive: true, force: true})
+    }
+  })
+
   it('writes Sync workspaces to GITHUB_OUTPUT as one line of JSON', () => {
     const step = workflow('sync.yml').jobs.prepare.steps.find(
       step => step.name === 'Discover workspaces'
