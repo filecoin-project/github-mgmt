@@ -1,10 +1,32 @@
 import {GitHub} from '../../github.js'
 import env from '../../env.js'
 
+const PUSH_ACTIVITY = [
+  'push',
+  'force_push',
+  'pr_merge',
+  'merge_queue_merge'
+] as const
+type PushActivity = (typeof PUSH_ACTIVITY)[number]
+
+export type ActivityKind =
+  | PushActivity
+  | 'PR opened'
+  | 'issue opened'
+  | 'issue/PR comment'
+  | 'inline review comment'
+  | 'commit comment'
+  | 'submitted review'
+  | 'authored commit'
+  | 'release published'
+  | 'tag created'
+  | 'Discussion opened'
+  | 'Discussion comment'
+
 export type ActivityEvidence = {
   username: string
   createdAt: string
-  kind: string
+  kind: ActivityKind
   url: string
   repository: string
 }
@@ -27,6 +49,10 @@ export type ActivityAudit = {
   archivedAccessComplete: boolean
 }
 
+function isPushActivity(type: string): type is PushActivity {
+  return (PUSH_ACTIVITY as readonly string[]).includes(type)
+}
+
 type Client = GitHub['client']
 type OrgRepository = Awaited<
   ReturnType<Client['repos']['listForOrg']>
@@ -40,7 +66,7 @@ type Scan = {
   since: Date
   // Records one in-window item; items before `since` are ignored.
   record: (
-    kind: string,
+    kind: ActivityKind,
     username: string | null | undefined,
     date: string | null | undefined,
     url: string
@@ -60,8 +86,9 @@ export const SCAN_LIMITS = [
   'Repositories that are not in the config, such as security advisory forks.'
 ]
 
-const PUSH_ACTIVITY = ['push', 'force_push', 'pr_merge', 'merge_queue_merge']
-
+// One entry per kind of activity. These overlap upstream's GitHub.list*
+// helpers on purpose: those walk every repository per call and fail as a
+// whole, while the scan needs per-repository failures it can report.
 const SOURCES: Source[] = [
   {
     label: 'repository activity',
@@ -71,7 +98,7 @@ const SOURCES: Source[] = [
         params
       )) {
         for (const activity of data)
-          if (PUSH_ACTIVITY.includes(activity.activity_type))
+          if (isPushActivity(activity.activity_type))
             record(
               activity.activity_type,
               activity.actor?.login,
@@ -342,7 +369,7 @@ async function* discussionPosts(
   owner: string,
   repo: string,
   since: Date
-): AsyncGenerator<{kind: string; post: Post}> {
+): AsyncGenerator<{kind: ActivityKind; post: Post}> {
   let cursor: string | null = null
   do {
     const response: {repository: {discussions: Page<Discussion>}} =
