@@ -534,7 +534,8 @@ describe('workflows', () => {
     const api = `gh() {
       case "$*" in
         'api orgs/example/memberships/alice --jq .state'|'api orgs/example/memberships/carol --jq .state') echo active ;;
-        'api orgs/example/memberships/bob --jq .state') echo "$MEMBERSHIP_STATE" ;;
+        'api orgs/example/memberships/bob --jq .state') [[ "$MEMBERSHIP_STATE" != none ]] || return 1; echo "$MEMBERSHIP_STATE" ;;
+        'api --paginate orgs/example/outside_collaborators --jq .[].login') printf '%s\n' $OUTSIDE ;;
         'api --method PUT orgs/example/outside_collaborators/alice -F async=false') echo CONVERTED-alice ;;
         'api --method PUT orgs/example/outside_collaborators/bob -F async=false') [[ "$FAIL_BOB" != true ]] || return 1; echo CONVERTED-bob ;;
         'api --method PUT orgs/example/outside_collaborators/carol -F async=false') echo CONVERTED-carol ;;
@@ -600,6 +601,28 @@ describe('workflows', () => {
       assert.match(summary, /Converted: alice/)
       assert.match(summary, /Failed: bob.*later users were not attempted/)
       assert.doesNotMatch(summary, /Converted: bob|Converted: carol/)
+      rmSync(env.GITHUB_STEP_SUMMARY)
+      // A rerun after bob was converted skips bob and converts the rest.
+      const rerun = execFileSync('bash', ['-e', '-c', api + step.run], {
+        env: {...env, MEMBERSHIP_STATE: 'none', OUTSIDE: 'zed Bob'},
+        encoding: 'utf8'
+      })
+      assert.equal(rerun.trim(), 'CONVERTED-alice\nCONVERTED-carol')
+      assert.match(
+        readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8'),
+        /Skipped: bob \(already an outside collaborator\)/
+      )
+      rmSync(env.GITHUB_STEP_SUMMARY)
+      const unknown = spawnSync('bash', ['-e', '-c', api + step.run], {
+        env: {...env, MEMBERSHIP_STATE: 'none', OUTSIDE: 'zed'},
+        encoding: 'utf8'
+      })
+      assert.notEqual(unknown.status, 0)
+      assert.doesNotMatch(unknown.stdout, /CONVERTED/)
+      assert.match(
+        unknown.stdout,
+        /neither a member nor an outside collaborator/
+      )
     } finally {
       rmSync(dir, {recursive: true, force: true})
     }

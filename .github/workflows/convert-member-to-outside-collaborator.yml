@@ -66,12 +66,30 @@ jobs:
           USERNAMES: ${{ steps.validate.outputs.usernames }}
         run: |
           read -r -a usernames <<< "${USERNAMES}"
+          # Users already converted (for example by an earlier, partial run) are
+          # skipped, so rerunning with the same list is safe.
+          convert=()
+          skipped=()
+          outside=''
+          outside_loaded=false
           for username in "${usernames[@]}"; do
-            membership_state="$(gh api "orgs/${ORGANIZATION}/memberships/${username}" --jq '.state')"
-            if [[ "${membership_state}" != 'active' ]]; then
-              echo "${username} is not an active member. Pending invitations must be accepted first. No members were converted."
+            if membership_state="$(gh api "orgs/${ORGANIZATION}/memberships/${username}" --jq '.state' 2>/dev/null)"; then
+              if [[ "${membership_state}" != 'active' ]]; then
+                echo "${username} is not an active member. Pending invitations must be accepted first. No members were converted."
+                exit 1
+              fi
+              convert+=("${username}")
+              continue
+            fi
+            if [[ "${outside_loaded}" != true ]]; then
+              outside="$(gh api --paginate "orgs/${ORGANIZATION}/outside_collaborators" --jq '.[].login' | tr '[:upper:]' '[:lower:]')"
+              outside_loaded=true
+            fi
+            if ! grep -qxF "${username}" <<< "${outside}"; then
+              echo "${username} is neither a member nor an outside collaborator. No members were converted."
               exit 1
             fi
+            skipped+=("${username}")
           done
           {
             echo '## Outside collaborator conversions'
@@ -83,10 +101,13 @@ jobs:
             echo
             echo 'Temporary workaround until provider PR https://github.com/integrations/terraform-provider-github/pull/3608 is released, adopted, and membership state is migrated.'
             echo
+            for username in "${skipped[@]}"; do
+              echo "- Skipped: ${username} (already an outside collaborator)"
+            done
           } >> "$GITHUB_STEP_SUMMARY"
-          for username in "${usernames[@]}"; do
+          for username in "${convert[@]}"; do
             if ! gh api --method PUT "orgs/${ORGANIZATION}/outside_collaborators/${username}" -F async=false; then
-              echo "- Failed: ${username}. Stopped; later users were not attempted. Check live membership before retrying; omit users already converted and run Sync for successful conversions." >> "$GITHUB_STEP_SUMMARY"
+              echo "- Failed: ${username}. Stopped; later users were not attempted. Rerunning with the same list skips users already converted. Run Sync for successful conversions." >> "$GITHUB_STEP_SUMMARY"
               exit 1
             fi
             echo "- Converted: ${username}" >> "$GITHUB_STEP_SUMMARY"
