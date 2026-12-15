@@ -120,7 +120,7 @@ jobs:
             scripts/MEMBER_CANDIDATES.txt
             scripts/MEMBER_UPDATE_REPORT.md
           if-no-files-found: warn
-          retention-days: 14
+          retention-days: 90
       - name: Check if organization config was modified
         id: config-modified
         env:
