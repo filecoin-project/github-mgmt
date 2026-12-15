@@ -425,34 +425,9 @@ repositories:
   benchmark-service:
     archived: true
   benchmarks:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - jennijuju
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   biscuit-dao:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   bitsets:
     archived: true
   bls-signatures:
@@ -515,47 +490,9 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   boost-gfm:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - LexLuthr
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - boost-maintainers
-      push:
-        - storswift-miner-maintainers # StorSwift team members, that are maintaining lotus-miner
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   boost-graphsync:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - LexLuthr
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - boost-maintainers
-      push:
-        - storswift-miner-maintainers # StorSwift team members, that are maintaining lotus-miner
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   boost:
     advanced_security: false
     allow_update_branch: false
@@ -668,24 +605,7 @@ repositories:
   circleci-exporter:
     archived: true
   client-growth-analytics:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - daviddias
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - Data Programs
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   client-growth:
     archived: true
   client-success:
@@ -720,18 +640,7 @@ repositories:
     visibility: private
     web_commit_signoff_required: false
   cod-starter-kit:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   community-china:
     archived: true
   community:
@@ -806,30 +715,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   cpp-filecoin:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - zuiris
-      push:
-        - Elestrias
-        - Harrm
-        - Markuu-s
-        - Mingela
-        - wer1st
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      push:
-        - cpp-filecoin-team
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   cryptoecon-sim-david:
     archived: true
   cryptoeconomics-sim:
@@ -904,58 +790,11 @@ repositories:
   dagstore:
     archived: true
   data-prep-tools:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - anjor
-        - willscott
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   data-transfer-benchmark:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - hannahhoward
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   data:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      maintain:
-        - AlexxNica
-        - dkkapur
-    files:
-      .github/dependabot.yml:
-        content: .github/dependabot.yml
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   dealbot:
     advanced_security: false
     allow_update_branch: false
@@ -1000,21 +839,7 @@ repositories:
   dev-wg:
     archived: true
   DeveloperWG:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - FF-FOIT
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   devgrants:
     advanced_security: false
     allow_update_branch: false
@@ -1047,27 +872,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   docker-hub-exporter:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ianconsolata
-        - ognots
-      push:
-        - web3-bot
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - infra
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   drg-attacks-deprecated:
     archived: true
   drg-attacks:
@@ -1093,33 +898,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   ecodash:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ashwanth-eth
-        - justanothersynth
-        - mishmosh
-        - orvn
-        - vesahc
-      maintain:
-        - D3AS8A
-        - svvimming
-        - tikagan
-      push:
-        - lksbrssr
-        - splumms
-        - tjsMck
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   ecosystem-dashboard:
     archived: true
   ecsim2:
@@ -1158,22 +937,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   fevm-data-dao-kit:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      maintain:
-        - hammertoe
-        - trruckerfling
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   fevm-foundry-kit:
     advanced_security: false
     allow_update_branch: false
@@ -1214,50 +978,9 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   fevm-uniswap-v3-core:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - FIL-B
-        - lotus-maintainers
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   ff-bounties:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - BigLep
-        - jennijuju
-        - momack2
-        - parthshah1
-        - relotnek
-      pull:
-        - AnomalRoil
-      push:
-        - arajasek
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      push:
-        - lotus-contributors
-        - lotus-maintainers
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   ff-sec-actions:
     advanced_security: false
     allow_update_branch: false
@@ -1351,23 +1074,7 @@ repositories:
   fil-sppark:
     archived: true
   filcryo:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - data
-        - Sentinel Admin
-        - Sentinel
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   fildevsummit:
     advanced_security: false
     allow_update_branch: false
@@ -1417,25 +1124,7 @@ repositories:
   filecoin-dashboard:
     archived: true
   filecoin-datasets-discovery-ui:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - jnthnvctr
-      push:
-        - frm
-        - zamith
-        - ZePedroResende
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   filecoin-datasets:
     archived: true
   filecoin-discover-dealer:
@@ -1447,31 +1136,9 @@ repositories:
   filecoin-discover-validator:
     archived: true
   filecoin-docs-CAT:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filecoin-docs-stefnotes:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filecoin-docs:
     advanced_security: false
     allow_update_branch: true
@@ -1640,18 +1307,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   filecoin-network-data:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   filecoin-network-sim:
     archived: true
   filecoin-network-viz:
@@ -1745,54 +1401,11 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   filecoin-plus-application-json-restructure:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - dkkapur
-        - fabriziogianni7
-        - galen-mcandrew
-        - jbesraa
-        - ssallam
-      maintain:
-        - willscott
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filecoin-plus-client-onboarding:
     archived: true
   filecoin-plus-falcon:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - AlexMCon
-        - clriesco
-        - jbesraa
-        - justanothersynth
-        - kokal33
-        - Lord-Bach
-        - panges2
-      push:
-        - data-programs
-        - orvn
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filecoin-plus-large-datasets:
     archived: true
   filecoin-plus-leaderboard-data:
@@ -1828,55 +1441,9 @@ repositories:
   filecoin-plus-leaderboard:
     archived: true
   filecoin-plus-roadmap:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - dkkapur
-        - Lord-Bach
-      maintain:
-        - kevzak
-        - raghavrmadya
-        - willscott
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - fil-plus-wg
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filecoin-retrieval-market-website:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - abelsoares
-        - geomatrick
-      maintain:
-        - claudiorodr
-        - tiago258
-    files:
-      .github/dependabot.yml:
-        content: .github/dependabot.yml
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      pull:
-        - website
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filecoin-skills:
     advanced_security: false
     allow_update_branch: false
@@ -1983,38 +1550,9 @@ repositories:
   filecoin:
     archived: true
   filecoinverymagic:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - hammertoe
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   filet:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - data
-        - Sentinel
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filoz-infra:
     advanced_security: false
     allow_update_branch: false
@@ -2158,25 +1696,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   filplus-utils:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - AlexMCon
-        - clriesco
-        - dkkapur
-        - jbesraa
-        - kokal33
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   filsnap:
     advanced_security: false
     allow_update_branch: true
@@ -2335,30 +1855,7 @@ repositories:
   fvm-specs:
     archived: true
   fvm-starter-kit-deal-making:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - snissn
-      maintain:
-        - arajasek
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - FIL-B
-      maintain:
-        - fvm-core-devs
-        - fvm-team
-        - lotus-maintainers
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   fvm-test-vectors:
     advanced_security: false
     allow_update_branch: false
@@ -2445,47 +1942,13 @@ repositories:
   fvm-workbench:
     archived: true
   gb-filecoin-docs:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - docs-admins
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   geodns-server:
     archived: true
   gfm-priv:
     archived: true
   github-exporter:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ianconsolata
-        - ognots
-      push:
-        - web3-bot
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - infra
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   github-mgmt:
     advanced_security: false
     allow_update_branch: false
@@ -2662,21 +2125,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   go-dagaggregator-unixfs:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ribasushi
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   go-data-segment:
     advanced_security: false
     allow_update_branch: false
@@ -2746,25 +2195,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   go-fil-commcid-priv:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      maintain:
-        - aschmahmann
-        - ribasushi
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - lotus-maintainers
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   go-fil-commcid:
     advanced_security: false
     allow_update_branch: false
@@ -2917,34 +2348,7 @@ repositories:
   go-leb128:
     archived: true
   go-legs:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - gammazero
-        - willscott
-      maintain:
-        - arajasek
-        - hannahhoward
-      push:
-        - adlrocha
-        - web3-bot
-    files:
-      .github/dependabot.yml:
-        content: .github/dependabot.yml
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - w3dt-stewards
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   go-multistore:
     archived: true
   go-padreader:
@@ -3138,26 +2542,7 @@ repositories:
   group:
     archived: true
   hackathons-forestry-legacy:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - lksbrssr
-        - suzannaaltman
-        - vvkio
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - website
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   hackathons-microgen-legacy:
     archived: true
   halo2:
@@ -3185,27 +2570,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   homebrew-exporter:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ianconsolata
-        - ognots
-      push:
-        - web3-bot
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - infra
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   homebrew-lotus:
     advanced_security: false
     allow_update_branch: false
@@ -3293,50 +2658,9 @@ repositories:
     visibility: private
     web_commit_signoff_required: false
   lightning-planning:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - davidd8
-        - hannahhoward
-      push:
-        - arajasek
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   lily-archiver:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      maintain:
-        - ognots
-      push:
-        - web3-bot
-    files:
-      .github/dependabot.yml:
-        content: .github/dependabot.yml
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - Sentinel Admin
-      maintain:
-        - Sentinel Operators
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   lily:
     advanced_security: false
     allow_update_branch: true
@@ -3541,40 +2865,9 @@ repositories:
   mapr:
     archived: true
   mercury-api:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: true
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - Sentinel Admin
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   mercury-fil:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      triage:
-        - arajasek
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - Sentinel Admin
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   merkle_light-backup:
     archived: true
   merkletree:
@@ -3596,18 +2889,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   meta-aggregator-frontend:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   metadocs:
     archived: true
   metamodel:
@@ -3619,30 +2901,7 @@ repositories:
   motion-cloudserver:
     archived: true
   motion-s3-connector:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - hannahhoward
-        - willscott
-        - xinaxu
-      maintain:
-        - davidd8
-        - elijaharita
-        - LaurenSpiegel
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - bedrock-go
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   motion-sp-test:
     archived: true
   motion:
@@ -3736,25 +2995,7 @@ repositories:
   openzeppelin-contracts:
     archived: true
   orbit.filecoin.io:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - andyschwab
-        - suzannaaltman
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: false
-    secret_scanning: false
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - website
-    visibility: private
-    web_commit_signoff_required: false
+    archived: true
   painpoints-private:
     advanced_security: false
     allow_update_branch: false
@@ -3890,25 +3131,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   raas-starter-kit:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      push:
-        - lordshashank
-        - ravish1729
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - FIL-B
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   ref-fvm-fuzz-corpora:
     advanced_security: false
     allow_update_branch: false
@@ -3975,25 +3198,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   release-metrics-gitops:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ianconsolata
-        - ognots
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - infra
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   replication-game-infra:
     archived: true
   replication-game-leaderboard:
@@ -4049,87 +3254,13 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   retrieval-load-testing:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - hannahhoward
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - bedrock-go
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   retrieval-market-spec:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - geomatrick
-        - hannahhoward
-        - momack2
-      pull:
-        - daviddias
-      push:
-        - arajasek
-        - willscott
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      pull:
-        - Retrieval Market Builders
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   retrieval-market:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - geomatrick
-      pull:
-        - daviddias
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      pull:
-        - Retrieval Market Builders
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   rhea-load-testing:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - hannahhoward
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   rhizome:
     advanced_security: false
     allow_update_branch: false
@@ -4484,69 +3615,13 @@ repositories:
   slate-stats:
     archived: true
   slate:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - Aminejvm
-      maintain:
-        - achalvs
-        - harisbutt
-        - martinalong
-      pull:
-        - gndclouds
-        - uonai
-      push:
-        - johannes-jp
-        - jordattebayo
-        - tarafanlin
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   snapcraft-exporter:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - ianconsolata
-        - ognots
-      push:
-        - web3-bot
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - infra
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   snark-circuits:
     archived: true
   solidity-data-segment:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   Solstice-Governance:
     advanced_security: false
     allow_update_branch: false
@@ -4595,28 +3670,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   sp-automation:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - bobdubois
-        - nonsense
-      push:
-        - brendalee
-        - joaosa
-        - LexLuthr
-        - schreck23
-        - Zorlin
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   sp-infographic:
     archived: true
   sp-mentorship-grants:
@@ -4705,21 +3759,7 @@ repositories:
     visibility: public
     web_commit_signoff_required: false
   state-storage-starter-kit:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      admin:
-        - FIL-B
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   statediff:
     archived: true
   storage-fsm:
@@ -4729,18 +3769,7 @@ repositories:
   storage.filecoin.io:
     archived: true
   sturdy-journey:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   system-test-matrix:
     archived: true
   taupipp:
@@ -4767,22 +3796,7 @@ repositories:
   test-vectors:
     archived: true
   testnet-calibration:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - eshon
-        - LesnyRumcajs
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   testnet-hyperspace:
     archived: true
   testnet-wallaby:
@@ -4790,37 +3804,9 @@ repositories:
   time-capsule-app:
     archived: true
   tla-f3:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - jsoares
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    teams:
-      maintain:
-        - consensuslab
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   TODOnotes:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   token-distribution-procedures:
     archived: true
   tornado-deploy:
@@ -4971,45 +3957,11 @@ repositories:
   website-liftoff:
     archived: true
   website-security.filecoin.io:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    collaborators:
-      admin:
-        - alanshaw
-        - andyschwab
-        - daviddias
-        - dkkapur
-        - eshon
-        - olizilla
-        - parthshah1
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   website:
     archived: true
   wge-post-deployment-template-renderer:
-    advanced_security: false
-    allow_update_branch: false
-    archived: false
-    files:
-      .github/dependabot.yml:
-        content: .github/dependabot.yml
-    has_discussions: false
-    merge_commit_message: PR_TITLE
-    merge_commit_title: MERGE_MESSAGE
-    secret_scanning_push_protection: true
-    secret_scanning: true
-    squash_merge_commit_message: COMMIT_MESSAGES
-    squash_merge_commit_title: COMMIT_OR_PR_TITLE
-    visibility: public
-    web_commit_signoff_required: false
+    archived: true
   why-market-sim:
     archived: true
   zexe:
