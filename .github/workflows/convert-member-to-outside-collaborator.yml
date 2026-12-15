@@ -72,14 +72,20 @@ jobs:
           skipped=()
           outside=''
           outside_loaded=false
+          error="$(mktemp)"
           for username in "${usernames[@]}"; do
-            if membership_state="$(gh api "orgs/${ORGANIZATION}/memberships/${username}" --jq '.state' 2>/dev/null)"; then
+            if membership_state="$(gh api "orgs/${ORGANIZATION}/memberships/${username}" --jq '.state' 2>"${error}")"; then
               if [[ "${membership_state}" != 'active' ]]; then
                 echo "${username} is not an active member. Pending invitations must be accepted first. No members were converted."
                 exit 1
               fi
               convert+=("${username}")
               continue
+            fi
+            # Only "not a member" (404) may mean the user was already converted.
+            if ! grep -q 'HTTP 404' "${error}"; then
+              echo "Could not check ${username}'s membership: $(cat "${error}"). No members were converted."
+              exit 1
             fi
             if [[ "${outside_loaded}" != true ]]; then
               outside="$(gh api --paginate "orgs/${ORGANIZATION}/outside_collaborators" --jq '.[].login' | tr '[:upper:]' '[:lower:]')"

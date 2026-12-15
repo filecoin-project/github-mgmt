@@ -523,6 +523,8 @@ describe('workflows', () => {
     assert.equal(validateStep.env?.ALLOW_DESTROY, '${{ vars.ALLOW_DESTROY }}')
     const step = job.steps.find(step => step.name === 'Convert members')!
     assert.equal(step.env?.USERNAMES, '${{ steps.validate.outputs.usernames }}')
+    // How GitHub Actions runs `shell: bash` steps.
+    const actionsBash = ['--noprofile', '--norc', '-eo', 'pipefail', '-c']
     const dir = mkdtempSync(join(tmpdir(), 'conversion-'))
     const env = {
       ...process.env,
@@ -534,7 +536,12 @@ describe('workflows', () => {
     const api = `gh() {
       case "$*" in
         'api orgs/example/memberships/alice --jq .state'|'api orgs/example/memberships/carol --jq .state') echo active ;;
-        'api orgs/example/memberships/bob --jq .state') [[ "$MEMBERSHIP_STATE" != none ]] || return 1; echo "$MEMBERSHIP_STATE" ;;
+        'api orgs/example/memberships/bob --jq .state')
+          case "$MEMBERSHIP_STATE" in
+            none) echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
+            error) echo 'gh: Service Unavailable (HTTP 503)' >&2; return 1 ;;
+            *) echo "$MEMBERSHIP_STATE" ;;
+          esac ;;
         'api --paginate orgs/example/outside_collaborators --jq .[].login') printf '%s\n' $OUTSIDE ;;
         'api --method PUT orgs/example/outside_collaborators/alice -F async=false') echo CONVERTED-alice ;;
         'api --method PUT orgs/example/outside_collaborators/bob -F async=false') [[ "$FAIL_BOB" != true ]] || return 1; echo CONVERTED-bob ;;
@@ -544,12 +551,12 @@ describe('workflows', () => {
     };\n`
     try {
       for (const value of ['', 'false', 'TRUE']) {
-        const invalid = spawnSync('bash', ['-e', '-c', validateStep.run!], {
+        const invalid = spawnSync('bash', [...actionsBash, validateStep.run!], {
           env: {...env, ALLOW_DESTROY: value}
         })
         assert.notEqual(invalid.status, 0)
       }
-      execFileSync('bash', ['-e', '-c', validateStep.run!], {
+      execFileSync('bash', [...actionsBash, validateStep.run!], {
         env: {
           ...env,
           ALLOW_DESTROY: 'true',
@@ -566,12 +573,12 @@ describe('workflows', () => {
         'alice bad/name',
         'alice $(whoami)'
       ]) {
-        const invalid = spawnSync('bash', ['-e', '-c', validateStep.run!], {
+        const invalid = spawnSync('bash', [...actionsBash, validateStep.run!], {
           env: {...env, ALLOW_DESTROY: 'true', USERNAMES: usernames}
         })
         assert.notEqual(invalid.status, 0)
       }
-      const result = execFileSync('bash', ['-e', '-c', api + step.run], {
+      const result = execFileSync('bash', [...actionsBash, api + step.run], {
         env: {...env, MEMBERSHIP_STATE: 'active'},
         encoding: 'utf8'
       })
@@ -584,14 +591,14 @@ describe('workflows', () => {
         /Sync.*workspaces=example/
       )
       rmSync(env.GITHUB_STEP_SUMMARY)
-      const pending = spawnSync('bash', ['-e', '-c', api + step.run], {
+      const pending = spawnSync('bash', [...actionsBash, api + step.run], {
         env: {...env, MEMBERSHIP_STATE: 'pending'},
         encoding: 'utf8'
       })
       assert.notEqual(pending.status, 0)
       assert.doesNotMatch(pending.stdout, /CONVERTED/)
       assert.equal(existsSync(env.GITHUB_STEP_SUMMARY), false)
-      const denied = spawnSync('bash', ['-e', '-c', api + step.run], {
+      const denied = spawnSync('bash', [...actionsBash, api + step.run], {
         env: {...env, MEMBERSHIP_STATE: 'active', FAIL_BOB: 'true'},
         encoding: 'utf8'
       })
@@ -603,7 +610,7 @@ describe('workflows', () => {
       assert.doesNotMatch(summary, /Converted: bob|Converted: carol/)
       rmSync(env.GITHUB_STEP_SUMMARY)
       // A rerun after bob was converted skips bob and converts the rest.
-      const rerun = execFileSync('bash', ['-e', '-c', api + step.run], {
+      const rerun = execFileSync('bash', [...actionsBash, api + step.run], {
         env: {...env, MEMBERSHIP_STATE: 'none', OUTSIDE: 'zed Bob'},
         encoding: 'utf8'
       })
@@ -613,7 +620,7 @@ describe('workflows', () => {
         /Skipped: bob \(already an outside collaborator\)/
       )
       rmSync(env.GITHUB_STEP_SUMMARY)
-      const unknown = spawnSync('bash', ['-e', '-c', api + step.run], {
+      const unknown = spawnSync('bash', [...actionsBash, api + step.run], {
         env: {...env, MEMBERSHIP_STATE: 'none', OUTSIDE: 'zed'},
         encoding: 'utf8'
       })
@@ -622,6 +629,33 @@ describe('workflows', () => {
       assert.match(
         unknown.stdout,
         /neither a member nor an outside collaborator/
+      )
+      // Any other membership error stops the run instead of reading as "not a member".
+      const unavailable = spawnSync('bash', [...actionsBash, api + step.run], {
+        env: {...env, MEMBERSHIP_STATE: 'error', OUTSIDE: 'bob'},
+        encoding: 'utf8'
+      })
+      assert.notEqual(unavailable.status, 0)
+      assert.doesNotMatch(unavailable.stdout, /CONVERTED|Skipped/)
+      assert.match(unavailable.stdout, /Could not check bob's membership.*503/)
+      rmSync(env.GITHUB_STEP_SUMMARY, {force: true})
+      const allSkipped = execFileSync(
+        'bash',
+        [...actionsBash, api + step.run],
+        {
+          env: {
+            ...env,
+            USERNAMES: 'bob',
+            MEMBERSHIP_STATE: 'none',
+            OUTSIDE: 'bob'
+          },
+          encoding: 'utf8'
+        }
+      )
+      assert.equal(allSkipped.trim(), '')
+      assert.match(
+        readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8'),
+        /Skipped: bob/
       )
     } finally {
       rmSync(dir, {recursive: true, force: true})
