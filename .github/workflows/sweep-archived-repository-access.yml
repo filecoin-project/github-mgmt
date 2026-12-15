@@ -1,0 +1,131 @@
+name: Sweep Archived Repository Access
+
+on:
+  workflow_dispatch:
+    inputs:
+      organization:
+        description: Organization whose archived repositories to sweep; defaults to this repository's owner
+        required: false
+        type: string
+      tracking-issue-number:
+        description: Number of the issue in this repository to post the report on
+        required: true
+        type: string
+      dry-run:
+        description: Only report what would be removed
+        required: true
+        default: true
+        type: boolean
+      repositories:
+        description: Optional comma- or whitespace-separated archived repositories to limit the sweep to; empty sweeps all of them
+        required: false
+        type: string
+
+defaults:
+  run:
+    shell: bash
+
+jobs:
+  sweep:
+    name: Sweep archived repository access
+    runs-on: ubuntu-latest
+    environment: ${{ inputs.dry-run && 'read' || 'write-allow-destroy' }}
+    concurrency:
+      group: sweep-archived-repository-access-${{ inputs.organization || github.repository_owner }}
+      cancel-in-progress: false
+    permissions:
+      contents: read
+      issues: write
+    env:
+      ORGANIZATION: ${{ inputs.organization || github.repository_owner }}
+      TRACKING_ISSUE: ${{ inputs.tracking-issue-number }}
+      DRY_RUN: ${{ inputs.dry-run }}
+      # Selects the read-only or read-write App secrets; never empty, so the
+      # secret lookups below cannot fall through to the other App.
+      APP: ${{ inputs.dry-run && 'RO' || 'RW' }}
+      REPOSITORIES: ${{ inputs.repositories }}
+    steps:
+      - name: Validate sweep request
+        env:
+          ALLOW_DESTROY: ${{ vars.ALLOW_DESTROY }}
+          DEFAULT_BRANCH: ${{ github.event.repository.default_branch }}
+          REF_NAME: ${{ github.ref_name }}
+        run: |
+          if [[ ! "${ORGANIZATION}" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]; then
+            echo 'Specify one organization using its GitHub login name.'
+            exit 1
+          fi
+          if [[ ! "${TRACKING_ISSUE}" =~ ^[1-9][0-9]*$ ]]; then
+            echo 'Specify the tracking issue by its number.'
+            exit 1
+          fi
+          set -f
+          for repository in $(printf '%s' "${REPOSITORIES}" | tr ',' ' '); do
+            if [[ ! "${repository}" =~ ^[A-Za-z0-9._-]+$ ]]; then
+              echo "Invalid repository name: ${repository}"
+              exit 1
+            fi
+          done
+          if [[ "${DRY_RUN}" != 'true' ]]; then
+            if [[ "${ALLOW_DESTROY}" != 'true' ]]; then
+              echo 'The write-allow-destroy environment must define ALLOW_DESTROY=true.'
+              exit 1
+            fi
+            if [[ "${REF_NAME}" != "${DEFAULT_BRANCH}" ]]; then
+              echo "Removals only run from ${DEFAULT_BRANCH}."
+              exit 1
+            fi
+          fi
+      - name: Check tracking issue
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          issue="$(gh api "repos/${GITHUB_REPOSITORY}/issues/${TRACKING_ISSUE}" --jq '[.state, .locked, (.pull_request != null)] | @tsv')" || {
+            echo "Issue #${TRACKING_ISSUE} was not found in ${GITHUB_REPOSITORY}."
+            exit 1
+          }
+          if [[ "${issue}" != $'open\tfalse\tfalse' ]]; then
+            echo "#${TRACKING_ISSUE} must be an open, unlocked issue (not a pull request) to hold the sweep record."
+            exit 1
+          fi
+      - uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
+      - name: Install pnpm
+        uses: pnpm/action-setup@91ab88e2619ed1f46221f0ba42d1492c02baf788 # v6.0.6
+        with:
+          version: 10
+      - name: Use Node.js lts/*
+        uses: actions/setup-node@48b55a011bda9f5d6aeb4c2d9c7362e8dae4041e # v6.4.0
+        with:
+          node-version: lts/*
+          cache: ''
+      - name: Initialize scripts
+        run: pnpm install --frozen-lockfile && pnpm run build
+        working-directory: scripts
+      - name: Sweep archived repositories
+        # exec so a cancellation signal reaches node. ASSUMPTION: the runner
+        # signals the step's top-level process on cancel.
+        run: exec node lib/actions/sweep-archived-repository-access.js
+        working-directory: scripts
+        env:
+          GITHUB_APP_ID: ${{ secrets[format('{0}_GITHUB_APP_ID', env.APP)] }}
+          GITHUB_APP_INSTALLATION_ID: ${{ secrets[format('{0}_GITHUB_APP_INSTALLATION_ID_{1}', env.APP, env.ORGANIZATION)] || secrets[format('{0}_GITHUB_APP_INSTALLATION_ID', env.APP)] }}
+          GITHUB_APP_PEM_FILE: ${{ secrets[format('{0}_GITHUB_APP_PEM_FILE', env.APP)] }}
+          TF_WORKSPACE: ${{ env.ORGANIZATION }}
+          SWEEP_OUTPUT_DIR: ../sweep
+      - name: Publish report
+        if: ${{ always() && hashFiles('sweep/comment-1.md') != '' }}
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          cat sweep/comment-*.md >> "$GITHUB_STEP_SUMMARY"
+          for comment in $(ls sweep/comment-*.md | sort -V); do
+            gh issue comment "${TRACKING_ISSUE}" --repo "${GITHUB_REPOSITORY}" --body-file "${comment}"
+          done
+      - name: Upload sweep log
+        if: ${{ always() && hashFiles('sweep/journal.tsv') != '' }}
+        uses: actions/upload-artifact@043fb46d1a93c77aae656e7c1c64a875d1fc6a0a # v7.0.1
+        with:
+          name: archived-repository-access-sweep-${{ env.ORGANIZATION }}-${{ github.run_id }}
+          path: sweep/
+          if-no-files-found: error
+          retention-days: 90
