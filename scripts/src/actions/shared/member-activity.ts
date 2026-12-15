@@ -204,16 +204,30 @@ const SOURCES: Source[] = [
   },
   {
     label: 'releases',
-    async collect({client, params, record}) {
-      const releases = await client.paginate(client.repos.listReleases, params)
-      for (const release of releases)
-        if (!release.draft)
-          record(
-            'release published',
-            release.author.login,
-            release.published_at,
-            release.html_url
+    async collect({client, params, since, record}) {
+      for await (const {data} of client.paginate.iterator(
+        client.repos.listReleases,
+        params
+      )) {
+        for (const release of data)
+          if (!release.draft)
+            record(
+              'release published',
+              release.author.login,
+              release.published_at,
+              release.html_url
+            )
+        // Releases come roughly newest first; stop after a page that is
+        // entirely older than the cutoff.
+        const older = (date: string | null) => !date || new Date(date) < since
+        if (
+          data.length &&
+          data.every(
+            release => older(release.created_at) && older(release.published_at)
           )
+        )
+          break
+      }
     }
   },
   {
@@ -423,7 +437,8 @@ export async function collectMemberActivity(
       const complete = await collect(name, 'archived access', async () => {
         const collaborators = await client.paginate(
           client.repos.listCollaborators,
-          {...scan.params, affiliation: 'all'}
+          // Direct grants only: owner and team access isn't removed this way.
+          {...scan.params, affiliation: 'direct'}
         )
         for (const collaborator of collaborators)
           if (targets.has(collaborator.login.toLowerCase()))
