@@ -6,6 +6,14 @@ on:
       organization:
         description: Organization config to update
         required: true
+      subjects:
+        description: "members: review members (alumni grant, conversion later). outside-collaborators: review non-members with direct grants, and remove those grants."
+        required: true
+        default: members
+        type: choice
+        options:
+          - members
+          - outside-collaborators
       cutoff-date:
         description: Inactive before this date (YYYY-MM-DD)
         required: false
@@ -94,6 +102,7 @@ jobs:
           REVIEWED_USERS: ${{ github.event.inputs['reviewed-users'] }}
           PUBLIC_REPO_ACCESS: ${{ github.event.inputs['public-repo-access'] }}
           ORGANIZATION_MEMBERSHIP: ${{ github.event.inputs['organization-membership'] }}
+          SUBJECTS: ${{ github.event.inputs.subjects }}
       - name: Publish candidate evidence
         if: always()
         run: |
@@ -136,11 +145,13 @@ jobs:
           CONFIG_MODIFIED: ${{ steps.config-modified.outputs.this }}
           REVIEW_REQUIRED: ${{ steps.update.outputs.review-required }}
           ALUMNI_REPOSITORY: ${{ github.event.inputs['alumni-repository'] }}
+          SUBJECTS: ${{ github.event.inputs.subjects }}
         run: |
           {
             echo '## Update members'
             echo
             echo "- Organization: \`${ORGANIZATION}\`"
+            echo "- Subjects: \`${SUBJECTS}\`"
             echo "- Cutoff date: \`${CUTOFF_DATE:-not set}\`"
             echo "- Limit: \`${LIMIT:-not set}\`"
             echo "- Ignore: \`${IGNORE:-not set}\`"
@@ -148,7 +159,11 @@ jobs:
             echo "- Public repo access: \`${PUBLIC_REPO_ACCESS}\`"
             echo "- Organization membership: \`${ORGANIZATION_MEMBERSHIP}\`"
             echo "- Draft run: \`${DRAFT_RUN}\`"
-            echo "- Alumni repository (direct pull): \`${ALUMNI_REPOSITORY:-not set}\`"
+            if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
+              echo "- Alumni repository (direct pull): \`not used for outside collaborators\`"
+            else
+              echo "- Alumni repository (direct pull): \`${ALUMNI_REPOSITORY:-not set}\`"
+            fi
             echo "- Manual review required: \`${REVIEW_REQUIRED}\`"
             echo "- Affected users: \`${AFFECTED_USERS:-none}\`"
             echo "- Config modified: \`${CONFIG_MODIFIED}\`"
@@ -209,6 +224,7 @@ jobs:
           AFFECTED_USERS: ${{ steps.update.outputs.affected-users }}
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
           ALUMNI_REPOSITORY: ${{ github.event.inputs['alumni-repository'] }}
+          SUBJECTS: ${{ github.event.inputs.subjects }}
         run: |
           branch="update-members-${ORGANIZATION}-${GITHUB_RUN_ID}"
           body="$(mktemp)"
@@ -216,6 +232,7 @@ jobs:
             echo 'The changes in this PR were made by a bot. Please review carefully.'
             echo
             echo "Organization: ${ORGANIZATION}"
+            echo "Subjects: ${SUBJECTS}"
             echo "Cutoff date: ${CUTOFF_DATE:-not set}"
             echo "Limit: ${LIMIT:-not set}"
             echo "Ignore: ${IGNORE:-not set}"
@@ -223,10 +240,19 @@ jobs:
             echo "Public repo access: ${PUBLIC_REPO_ACCESS}"
             echo "Organization membership: ${ORGANIZATION_MEMBERSHIP}"
             echo "Affected users: ${AFFECTED_USERS:-none}"
-            echo "Alumni repository (direct pull): ${ALUMNI_REPOSITORY:-not set}"
             echo "Evidence and unresolved archived access: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo 'For staged cleanup, apply and verify grants while retaining membership (grants on archived repositories are removed separately, see https://github.com/filecoin-project/github-mgmt/issues/259); only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
+            if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
+              echo 'Applying this PR removes the direct grants of the selected outside collaborators on non-archived repositories (grants on archived repositories are removed separately, see https://github.com/filecoin-project/github-mgmt/issues/259). For an exception, restore the grants being kept in this PR and record the reason and owner here. This PR is not a seat audit.'
+            else
+              echo "Alumni repository (direct pull): ${ALUMNI_REPOSITORY:-not set}"
+              echo 'For staged cleanup, apply and verify grants while retaining membership (grants on archived repositories are removed separately, see https://github.com/filecoin-project/github-mgmt/issues/259); only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
+            fi
           } > "${body}"
+
+          title="Update members for ${ORGANIZATION}"
+          if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
+            title="Remove grants of inactive outside collaborators for ${ORGANIZATION}"
+          fi
 
           git checkout -B "${branch}"
           git add "github/${ORGANIZATION}.yml"
@@ -234,7 +260,7 @@ jobs:
           git push origin "${branch}" --force
           gh pr create \
             --draft \
-            --title "Update members for ${ORGANIZATION}" \
+            --title "${title}" \
             --body-file "${body}" \
             --head "${branch}" \
             --base "${GITHUB_REF_NAME}"

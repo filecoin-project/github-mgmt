@@ -48,6 +48,7 @@ describe('workflows', () => {
     assert.equal(inputs['public-repo-access'].default, 'retain')
     assert.equal(inputs['organization-membership'].default, 'keep')
     assert.equal(inputs['alumni-repository'].required, false)
+    assert.equal(inputs.subjects.default, 'members')
     const steps = workflow('update-members.yml').jobs.update.steps
     const update = steps.find(step => step.name === 'Update members')!
     assert.equal(
@@ -58,6 +59,7 @@ describe('workflows', () => {
       update.env?.REVIEWED_USERS,
       "${{ github.event.inputs['reviewed-users'] }}"
     )
+    assert.equal(update.env?.SUBJECTS, '${{ github.event.inputs.subjects }}')
     const upload = steps.find(
       step => step.name === 'Upload candidate evidence'
     )!

@@ -11,6 +11,8 @@ import {
   parseCutoffDate,
   parseLimit,
   parseOrganizationMembership,
+  parseSubjects,
+  outsideCollaborators,
   selectMembersForUpdate,
   updateMembersConfig,
   validateAlumniRepository,
@@ -193,6 +195,84 @@ describe('update members', () => {
     }
   })
 
+  it('selects inactive outside collaborators and removes their direct grants', () => {
+    const config = new Config(`
+members:
+  member:
+    - alice
+repositories:
+  private-repo:
+    visibility: private
+    collaborators:
+      push:
+        - alice
+        - carol
+        - dave
+  public-repo:
+    visibility: public
+    collaborators:
+      pull:
+        - carol
+  old:
+    archived: true
+    collaborators:
+      pull:
+        - erin
+`)
+    assert.deepEqual(outsideCollaborators(config), ['carol', 'dave'])
+    const selected = selectMembersForUpdate(
+      config,
+      [{username: 'dave', latestActivity: new Date('2026-12-01T00:00:00Z')}],
+      {
+        cutoffDate: new Date('2026-09-01T00:00:00Z'),
+        ignore: [],
+        only: ['alice', 'carol', 'dave'],
+        publicRepoAccess: 'remove',
+        organizationMembership: 'keep',
+        subjects: 'outside-collaborators'
+      }
+    )
+    assert.deepEqual(selected, ['carol'])
+    const grants = () =>
+      config
+        .getResources(RepositoryCollaborator)
+        .filter(grant => grant.username === 'carol')
+        .map(grant => grant.repository)
+        .sort()
+    const retained = new Config(config.toString())
+    updateMembersConfig(retained, selected, 'retain', 'keep')
+    assert.deepEqual(
+      retained
+        .getResources(RepositoryCollaborator)
+        .filter(grant => grant.username === 'carol')
+        .map(grant => grant.repository),
+      ['public-repo']
+    )
+    updateMembersConfig(config, selected, 'remove', 'keep')
+    assert.deepEqual(grants(), [])
+    assert.equal(config.getResources(Member).length, 1)
+  })
+
+  it('refuses to remove membership for outside collaborators', async () => {
+    const keys = ['SUBJECTS', 'ORGANIZATION_MEMBERSHIP', 'PUBLIC_REPO_ACCESS']
+    const original = Object.fromEntries(
+      keys.map(key => [key, process.env[key]])
+    )
+    try {
+      Object.assign(process.env, {
+        SUBJECTS: 'outside-collaborators',
+        ORGANIZATION_MEMBERSHIP: 'remove',
+        PUBLIC_REPO_ACCESS: 'remove'
+      })
+      await assert.rejects(runUpdateMembers(), /must be keep/)
+    } finally {
+      for (const key of keys) {
+        if (original[key] === undefined) delete process.env[key]
+        else process.env[key] = original[key]
+      }
+    }
+  })
+
   it('requires cutoff date or only list', () => {
     const config = new Config('members:\n  member:\n    - alice\n')
 
@@ -217,6 +297,12 @@ describe('update members', () => {
     assert.throws(() => parseCutoffDate('01-02-2025'))
     assert.throws(() => parseLimit('0'))
     assert.throws(() => parseOrganizationMembership('invalid'))
+    assert.equal(parseSubjects(''), 'members')
+    assert.equal(
+      parseSubjects('outside-collaborators'),
+      'outside-collaborators'
+    )
+    assert.throws(() => parseSubjects('everyone'))
   })
 
   it('selects inactive members with only, ignore, limit, and KEEP handling', () => {

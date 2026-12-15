@@ -25,6 +25,7 @@ import {
 
 export type PublicRepoAccess = 'retain' | 'remove'
 export type OrganizationMembership = 'keep' | 'remove'
+export type Subjects = 'members' | 'outside-collaborators'
 
 export type MemberActivity = {
   username: string
@@ -38,6 +39,7 @@ export type UpdateMembersOptions = {
   only: string[]
   publicRepoAccess: PublicRepoAccess
   organizationMembership: OrganizationMembership
+  subjects?: Subjects
 }
 
 export function parseCutoffDate(source?: string): Date | undefined {
@@ -81,6 +83,39 @@ export function parseOrganizationMembership(
   throw new Error('organization-membership must be keep or remove')
 }
 
+export function parseSubjects(source?: string): Subjects {
+  if (source === undefined || source === '' || source === 'members')
+    return 'members'
+  if (source === 'outside-collaborators') return source
+  throw new Error('subjects must be members or outside-collaborators')
+}
+
+// Outside collaborators this workflow can act on: users with a direct grant on
+// a non-archived repository who are not members. Grants on archived
+// repositories are handled outside the config.
+export function outsideCollaborators(config: Config): string[] {
+  const members = new Set(
+    config.getResources(Member).map(member => member.username.toLowerCase())
+  )
+  const archived = new Set(
+    config
+      .getResources(Repository)
+      .filter(repository => repository.archived)
+      .map(repository => repository.name.toLowerCase())
+  )
+  return [
+    ...new Set(
+      config
+        .getResources(RepositoryCollaborator)
+        .filter(
+          collaborator => !archived.has(collaborator.repository.toLowerCase())
+        )
+        .map(collaborator => collaborator.username.toLowerCase())
+        .filter(username => !members.has(username))
+    )
+  ].sort()
+}
+
 export function selectMembersForUpdate(
   config: Config,
   activities: MemberActivity[],
@@ -96,10 +131,16 @@ export function selectMembersForUpdate(
   const ignore = new Set(options.ignore)
   const only = new Set(options.only)
 
-  const candidates = config
-    .getResources(Member)
-    .filter(member => !hasKeepComment(config, member))
-    .map(member => member.username.toLowerCase())
+  // KEEP comments mark member exceptions. Outside collaborator exceptions are
+  // recorded in the proposal and passed through ignore.
+  const pool =
+    options.subjects === 'outside-collaborators'
+      ? outsideCollaborators(config)
+      : config
+          .getResources(Member)
+          .filter(member => !hasKeepComment(config, member))
+          .map(member => member.username.toLowerCase())
+  const candidates = pool
     .filter(username => !ignore.has(username))
     .filter(username => only.size === 0 || only.has(username))
     .filter(username => {
@@ -295,7 +336,8 @@ export function candidatesNeedingReview(
 export function describeMemberUpdateReport(
   candidates: string[],
   needsReview: string[],
-  audit: ActivityAudit
+  audit: ActivityAudit,
+  subjects: Subjects = 'members'
 ): string {
   const latestByUser = new Map(
     latestActivityByUser(audit.evidence).map(item => [
@@ -304,9 +346,13 @@ export function describeMemberUpdateReport(
     ])
   )
   return [
-    '## Member activity and access review',
+    subjects === 'members'
+      ? '## Member activity and access review'
+      : '## Outside collaborator activity and access review',
     '',
-    'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select existing outside collaborators.',
+    subjects === 'members'
+      ? 'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select existing outside collaborators.'
+      : 'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select members. Selected outside collaborators lose their direct grants on non-archived repositories (public ones too with public-repo-access=remove); they get no alumni grant.',
     needsReview.length
       ? "No config changes generated: review each candidate's evidence and the coverage gaps, then rerun with the approved usernames in reviewed-users."
       : 'Activity review satisfied for the selected users. Review the proposed grants and verify live access before any conversion.',
@@ -357,12 +403,19 @@ export async function runUpdateMembers(): Promise<void> {
   const organizationMembership = parseOrganizationMembership(
     process.env.ORGANIZATION_MEMBERSHIP || 'keep'
   )
+  const subjects = parseSubjects(process.env.SUBJECTS)
+  if (subjects === 'outside-collaborators' && organizationMembership !== 'keep')
+    throw new Error(
+      'organization-membership must be keep for outside collaborators: they are not members.'
+    )
+  if (subjects === 'outside-collaborators' && process.env.ALUMNI_REPOSITORY)
+    core.info('alumni-repository is not used for outside collaborators.')
 
   const config = Config.FromPath()
-  const alumniRepository = validateAlumniRepository(
-    config,
-    process.env.ALUMNI_REPOSITORY
-  )
+  const alumniRepository =
+    subjects === 'members'
+      ? validateAlumniRepository(config, process.env.ALUMNI_REPOSITORY)
+      : undefined
   const reviewedUsers = parseUserList(process.env.REVIEWED_USERS)
   if (cutoffDate === undefined && only.length === 0)
     throw new Error('Either cutoff-date or only must be provided')
@@ -381,7 +434,9 @@ export async function runUpdateMembers(): Promise<void> {
   const audit = await collectMemberActivity(
     github,
     since,
-    config.getResources(Member).map(member => member.username),
+    subjects === 'members'
+      ? config.getResources(Member).map(member => member.username)
+      : outsideCollaborators(config),
     config.getResources(Repository).map(repo => repo.name)
   )
   const activities = latestActivityByUser(audit.evidence)
@@ -391,7 +446,8 @@ export async function runUpdateMembers(): Promise<void> {
     ignore,
     only,
     publicRepoAccess,
-    organizationMembership
+    organizationMembership,
+    subjects
   })
 
   const needsReview = candidatesNeedingReview(selectedMembers, reviewedUsers)
@@ -407,6 +463,7 @@ export async function runUpdateMembers(): Promise<void> {
     JSON.stringify(
       {
         organization: env.GITHUB_ORG,
+        subjects,
         since,
         cutoffDate,
         alumniRepository,
@@ -427,7 +484,7 @@ export async function runUpdateMembers(): Promise<void> {
   fs.writeFileSync('MEMBER_CANDIDATES.txt', selectedMembers.join(' ') + '\n')
   fs.writeFileSync(
     'MEMBER_UPDATE_REPORT.md',
-    describeMemberUpdateReport(selectedMembers, needsReview, audit) +
+    describeMemberUpdateReport(selectedMembers, needsReview, audit, subjects) +
       (blocked && !needsReview.length
         ? '\n\nNo config changes generated: resolve archived access before removing organization membership.\n'
         : '\n')
