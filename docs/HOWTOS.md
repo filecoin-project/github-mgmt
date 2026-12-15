@@ -18,9 +18,9 @@ This is not a seat/billing audit: remaining members, private non-fork access, in
 
 ### ...clean up inactive outside collaborators?
 
-An outside collaborator here is anyone with a direct grant on a non-archived repository in the config who isn't a member. An inactive one loses those grants; there is no alumni grant and no conversion step.
+An outside collaborator here is anyone with a direct grant on a non-archived repository in the config who isn't a member. An inactive one loses those grants, except a grant on the alumni repository; there is no conversion step. Former members whose only grant is the alumni one aren't selected, so later runs leave converted members alone.
 
-1. Run [**Update Members**](https://github.com/filecoin-project/github-mgmt/actions/workflows/update-members.yml) with `subjects=outside-collaborators`, an explicit `cutoff-date` and `draft-run=true`. Selected users lose every direct grant on non-archived repositories, public and private. `public-repo-access` and `alumni-repository` are not used, and `organization-membership` must stay `keep`.
+1. Run [**Update Members**](https://github.com/filecoin-project/github-mgmt/actions/workflows/update-members.yml) with `subjects=outside-collaborators`, an explicit `cutoff-date` and `draft-run=true`. Selected users lose every direct grant on non-archived repositories, public and private, except on `alumni-repository`. `public-repo-access` is not used, and `organization-membership` must stay `keep`.
 2. Review the artifact and approve candidates in `reviewed-users` as in steps 3 and 4 [above](#stage-an-inactive-member-cleanup-with-alumni-access), then rerun with `draft-run=false` to create the draft PR.
 3. For an exception, restore the grants being kept in the PR and record the reason and owner in the PR description. Later runs select that person again, so list them in `ignore`.
 4. Merge the PR and check that [Apply](../.github/workflows/apply.yml) removed the grants. Grants on archived repositories aren't in the YAML; remove them directly in the GitHub UI or with `gh`.

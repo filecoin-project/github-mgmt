@@ -264,7 +264,8 @@ repositories:
     assert.deepEqual(selected, ['carol'])
   })
 
-  it('removes every non-archived grant of approved outside collaborators with the workflow defaults', async () => {
+  it('removes every non-archived grant of approved outside collaborators except their alumni grant, with the workflow defaults', async () => {
+    // erin is a converted former member: her only grant is on alumni.
     const config = new Config(`
 members:
   member:
@@ -272,6 +273,10 @@ members:
 repositories:
   alumni:
     visibility: public
+    collaborators:
+      pull:
+        - carol
+        - erin
   private-repo:
     visibility: private
     collaborators:
@@ -292,7 +297,12 @@ repositories:
       async () =>
         ({
           client: {
-            repos: {listForOrg: 'inventory'},
+            repos: {
+              listForOrg: 'inventory',
+              get: async () => ({
+                data: {private: false, archived: false, visibility: 'public'}
+              })
+            },
             pulls: {},
             issues: {},
             activity: {},
@@ -322,14 +332,15 @@ repositories:
       assert.deepEqual(
         config
           .getResources(RepositoryCollaborator)
-          .map(grant => [grant.repository, grant.username]),
-        [['private-repo', 'alice']]
+          .map(grant => `${grant.repository}:${grant.username}`)
+          .sort(),
+        ['alumni:carol', 'alumni:erin', 'private-repo:alice']
       )
       assert.equal(config.getResources(Member).length, 1)
       const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
       assert.equal(report.subjects, 'outside-collaborators')
       assert.deepEqual(report.candidates, ['carol'])
-      assert.equal(report.alumniRepository, undefined)
+      assert.equal(report.alumniRepository, 'alumni')
       assert.doesNotMatch(
         readFileSync('MEMBER_UPDATE_REPORT.md', 'utf8'),
         /convert/

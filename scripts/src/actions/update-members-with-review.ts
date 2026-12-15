@@ -44,19 +44,32 @@ export function parseSubjects(source?: string): Subjects {
 }
 
 // Users with a direct grant on a non-archived repository who are not members.
-// Grants on archived repositories are handled outside the config.
-export function outsideCollaborators(config: Config): string[] {
+// Grants on archived repositories are handled outside the config. Former
+// members whose only grant is on the alumni repository aren't included: that
+// grant stays.
+export function outsideCollaborators(
+  config: Config,
+  alumni?: string
+): string[] {
   return Object.entries(getAccessSummaryFrom(config))
-    .filter(([, access]) => access.isOutsideCollaborator)
+    .filter(
+      ([, access]) =>
+        access.isOutsideCollaborator &&
+        Object.keys(access.directRepositories).some(
+          repository => repository !== alumni?.toLowerCase()
+        )
+    )
     .map(([username]) => username)
 }
 
 type SubjectRules = {
   // Usernames the activity scan and selection consider.
-  pool: (config: Config) => string[]
+  pool: (config: Config, alumni?: string) => string[]
   // The public-repo-access to apply, given the workflow input.
   publicRepoAccess: (input: PublicRepoAccess) => PublicRepoAccess
-  usesAlumniRepository: boolean
+  // give: every candidate gets a pull grant on the alumni repository.
+  // keep: candidates keep the alumni grant they already have.
+  alumniGrant: 'give' | 'keep'
   report: {
     heading: string
     scope: string
@@ -74,7 +87,7 @@ const SUBJECT_RULES: Record<Subjects, SubjectRules> = {
         .filter(member => !hasKeepComment(config, member))
         .map(member => member.username.toLowerCase()),
     publicRepoAccess: input => input,
-    usesAlumniRepository: true,
+    alumniGrant: 'give',
     report: {
       heading: '## Member activity and access review',
       scope:
@@ -89,11 +102,11 @@ const SUBJECT_RULES: Record<Subjects, SubjectRules> = {
     // Exceptions are recorded in the proposal and passed through ignore.
     pool: outsideCollaborators,
     publicRepoAccess: () => 'remove',
-    usesAlumniRepository: false,
+    alumniGrant: 'keep',
     report: {
       heading: '## Outside collaborator activity and access review',
       scope:
-        'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select members. Selected outside collaborators lose every direct grant on non-archived repositories, public and private; they get no alumni grant.',
+        'Candidates are not confirmed inactive. This is not a billing/seat audit and does not select members. Selected outside collaborators lose every direct grant on non-archived repositories, public and private, except a grant on the alumni repository.',
       satisfied:
         'Activity review satisfied for the selected users. Review the proposed grant removals.',
       candidatesHeading: '### Candidate usernames'
@@ -280,7 +293,7 @@ function readInputs(): Inputs {
         'organization-membership must be keep for outside collaborators: they are not members.'
       )
     core.info(
-      'Outside collaborators lose every direct grant on non-archived repositories; public-repo-access and alumni-repository are not used.'
+      'Outside collaborators lose every direct grant on non-archived repositories except on alumni-repository; public-repo-access is not used.'
     )
   }
   if (cutoffDate === undefined && only.length === 0)
@@ -370,14 +383,15 @@ export async function runUpdateMembersWithReview(): Promise<void> {
   const inputs = readInputs()
   const rules = SUBJECT_RULES[inputs.subjects]
   const config = Config.FromPath()
-  const alumniRepository = rules.usesAlumniRepository
-    ? validateAlumniRepository(config, inputs.alumniRepository)
-    : undefined
+  const alumniRepository = validateAlumniRepository(
+    config,
+    inputs.alumniRepository
+  )
   const github = await GitHub.getGitHub()
   if (alumniRepository)
     await checkLiveAlumniRepository(github, alumniRepository)
 
-  const pool = rules.pool(config)
+  const pool = rules.pool(config, alumniRepository)
   const audit = await collectMemberActivity(
     github,
     inputs.since,
@@ -410,13 +424,29 @@ export async function runUpdateMembersWithReview(): Promise<void> {
     core.setOutput('affected-users-json', '[]')
     return
   }
+  const alumniHolders = new Set(
+    config
+      .getResources(RepositoryCollaborator)
+      .filter(
+        grant =>
+          grant.repository.toLowerCase() === alumniRepository?.toLowerCase()
+      )
+      .map(grant => grant.username.toLowerCase())
+  )
   const affectedUsers = updateMembersConfig(
     config,
     candidates,
     rules.publicRepoAccess(inputs.publicRepoAccess),
     inputs.organizationMembership
   )
-  if (alumniRepository) grantAlumniAccess(config, candidates, alumniRepository)
+  if (alumniRepository)
+    grantAlumniAccess(
+      config,
+      rules.alumniGrant === 'give'
+        ? candidates
+        : candidates.filter(username => alumniHolders.has(username)),
+      alumniRepository
+    )
 
   config.save()
 

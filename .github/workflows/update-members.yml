@@ -7,7 +7,7 @@ on:
         description: Organization config to update
         required: true
       subjects:
-        description: "members: review members (alumni grant, conversion later). outside-collaborators: review non-members with direct grants, and remove those grants."
+        description: "members: review members (alumni grant, conversion later). outside-collaborators: review non-members with direct grants, and remove those grants except an alumni grant."
         required: true
         default: members
         type: choice
@@ -27,7 +27,7 @@ on:
         description: Comma, space, or newline separated usernames to target
         required: false
       alumni-repository:
-        description: Existing public repository to grant selected members direct read access (leave empty for none)
+        description: "Existing public repository for alumni: members get direct read access; outside collaborators keep a grant they have there (leave empty for none)"
         required: false
         default: alumni
       reviewed-users:
@@ -164,7 +164,7 @@ jobs:
             echo "- Organization membership: \`${ORGANIZATION_MEMBERSHIP}\`"
             echo "- Draft run: \`${DRAFT_RUN}\`"
             if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
-              echo "- Alumni repository (direct pull): \`not used for outside collaborators\`"
+              echo "- Alumni repository: \`${ALUMNI_REPOSITORY:-not set}\` (existing grants kept, none added)"
             else
               echo "- Alumni repository (direct pull): \`${ALUMNI_REPOSITORY:-not set}\`"
             fi
@@ -250,7 +250,7 @@ jobs:
             echo "Affected users: ${AFFECTED_USERS:-none}"
             echo "Evidence and unresolved archived access: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
             if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
-              echo 'Applying this PR removes the direct grants of the selected outside collaborators on non-archived repositories (grants on archived repositories are not in the YAML, so remove them directly in the GitHub UI or with gh, which works without unarchiving). For an exception, restore the grants being kept in this PR and record the reason and owner here. This PR is not a seat audit.'
+              echo 'Applying this PR removes the direct grants of the selected outside collaborators on non-archived repositories, except on the alumni repository (grants on archived repositories are not in the YAML, so remove them directly in the GitHub UI or with gh, which works without unarchiving). For an exception, restore the grants being kept in this PR and record the reason and owner here. This PR is not a seat audit.'
             else
               echo "Alumni repository (direct pull): ${ALUMNI_REPOSITORY:-not set}"
               echo 'For staged cleanup, apply and verify grants while retaining membership (grants on archived repositories are not in the YAML, so remove them directly in the GitHub UI or with gh, which works without unarchiving); only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
