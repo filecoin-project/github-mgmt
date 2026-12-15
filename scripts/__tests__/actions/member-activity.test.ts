@@ -3,7 +3,7 @@ import assert from 'node:assert/strict'
 import {describe, it} from 'node:test'
 import {GitHub} from '../../src/github.js'
 import {collectMemberActivity} from '../../src/actions/shared/member-activity.js'
-import {describeMemberUpdateReport} from '../../src/actions/update-members.js'
+import {describeMemberUpdateReport} from '../../src/actions/update-members-with-review.js'
 
 const recent = '2026-12-01T12:00:00Z'
 const old = '2020-01-01T00:00:00Z'

@@ -91,7 +91,7 @@ jobs:
         working-directory: scripts
       - name: Update members
         id: update
-        run: node lib/actions/update-members.js
+        run: node lib/actions/update-members-with-review.js
         working-directory: scripts
         env:
           CUTOFF_DATE: ${{ github.event.inputs['cutoff-date'] }}
