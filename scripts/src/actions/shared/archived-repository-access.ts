@@ -256,6 +256,7 @@ const DIRECT_COLLABORATORS_QUERY = `
         pageInfo { hasNextPage endCursor }
         edges {
           node { login }
+          permission
           permissionSources { permission roleName source { __typename } }
         }
       }
@@ -269,6 +270,7 @@ type DirectCollaborators = {
       pageInfo: {hasNextPage: boolean; endCursor: string | null}
       edges: {
         node: {login: string}
+        permission: string
         permissionSources: {
           permission: string
           roleName: string | null
@@ -284,7 +286,9 @@ export function createArchivedAccessApi(
   org: string
 ): ArchivedAccessApi {
   // REST role_name is the highest role from any source (team, organization),
-  // so the direct grant's role comes from GraphQL permissionSources.
+  // so the direct grant's role comes from GraphQL permissionSources. The App
+  // does not always see the repository source; the highest role is recorded
+  // then, which may overstate the direct grant.
   async function listDirectCollaborators(
     repository: string
   ): Promise<FoundGrant[]> {
@@ -296,19 +300,16 @@ export function createArchivedAccessApi(
         {owner: org, name: repository, cursor}
       )
       const {edges, pageInfo} = response.repository.collaborators
-      for (const {node, permissionSources} of edges) {
+      for (const {node, permission, permissionSources} of edges) {
         const direct = permissionSources.find(
           s => s.source.__typename === 'Repository'
         )
-        if (direct === undefined) {
-          throw new Error(
-            `${repository}: no direct grant found for ${node.login}. Nothing was changed on this repository.`
-          )
-        }
         grants.push({
           kind: 'user',
           name: node.login,
-          permission: direct.roleName ?? direct.permission.toLowerCase()
+          permission: direct
+            ? (direct.roleName ?? direct.permission.toLowerCase())
+            : `${permission.toLowerCase()} (highest role)`
         })
       }
       cursor = pageInfo.hasNextPage ? pageInfo.endCursor : null
