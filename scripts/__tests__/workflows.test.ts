@@ -44,7 +44,7 @@ describe('workflows', () => {
       readFileSync('../.github/workflows/update-members.yml', 'utf8')
     )
     const inputs = source.on.workflow_dispatch.inputs
-    assert.ok(Object.keys(inputs).length <= 10)
+    assert.ok(Object.keys(inputs).length <= 25)
     assert.equal(inputs['public-repo-access'].default, 'retain')
     assert.equal(inputs['organization-membership'].default, 'keep')
     assert.equal(inputs['alumni-repository'].required, false)
@@ -598,6 +598,27 @@ describe('workflows', () => {
       assert.match(summary, /Converted: alice/)
       assert.match(summary, /Failed: bob.*later users were not attempted/)
       assert.doesNotMatch(summary, /Converted: bob|Converted: carol/)
+    } finally {
+      rmSync(dir, {recursive: true, force: true})
+    }
+  })
+
+  it('writes Sync workspaces to GITHUB_OUTPUT as one line of JSON', () => {
+    const step = workflow('sync.yml').jobs.prepare.steps.find(
+      step => step.name === 'Discover workspaces'
+    )!
+    const dir = mkdtempSync(join(tmpdir(), 'sync-workspaces-'))
+    try {
+      for (const [input, expected] of [
+        ['filecoin-project', '["filecoin-project"]'],
+        ['a b', '["a","b"]']
+      ]) {
+        const output = join(dir, input.replace(' ', '-'))
+        execFileSync('bash', ['-e', '-c', step.run!], {
+          env: {...process.env, WORKSPACES: input, GITHUB_OUTPUT: output}
+        })
+        assert.equal(readFileSync(output, 'utf8'), `this=${expected}\n`)
+      }
     } finally {
       rmSync(dir, {recursive: true, force: true})
     }

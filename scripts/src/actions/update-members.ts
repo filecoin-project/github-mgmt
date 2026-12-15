@@ -333,7 +333,7 @@ export function describeMemberUpdateReport(
     ...audit.gaps.slice(0, 50).map(gap => `- ${gap}`),
     '',
     '### Archived access: unresolved',
-    'Archived grants are not removed by this proposal. Effective access can include owner/base-role access. Unarchive, Sync, remove grants through reviewed PRs, and verify live access before conversion. Absence from YAML is not proof of no access.',
+    'Archived grants are not in the YAML, so this proposal cannot remove them; they are removed separately (https://github.com/filecoin-project/github-mgmt/issues/259). Effective access can include owner/base-role access. Verify live access before conversion. Absence from YAML is not proof of no access.',
     ...audit.archivedAccess
       .filter(access => candidates.includes(access.username))
       .slice(0, 100)
@@ -417,7 +417,10 @@ export async function runUpdateMembers(): Promise<void> {
         needsReview,
         blocked,
         before: getAccessSummaryFrom(config),
-        ...audit
+        ...audit,
+        evidence: audit.evidence.filter(item =>
+          selectedMembers.includes(item.username)
+        )
       },
       null,
       2

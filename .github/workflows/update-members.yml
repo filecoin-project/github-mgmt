@@ -19,13 +19,14 @@ on:
         description: Comma, space, or newline separated usernames to target
         required: false
       alumni-repository:
-        description: Optional existing public repository to grant selected members direct read access
+        description: Existing public repository to grant selected members direct read access (leave empty for none)
         required: false
+        default: alumni
       reviewed-users:
         description: Usernames whose missing activity evidence you have manually checked and approved
         required: false
       public-repo-access:
-        description: Whether to retain effective access to public repositories
+        description: "retain: turn the user's current access to public repositories (including through teams) into direct grants. remove: drop it."
         required: true
         default: retain
         type: choice
@@ -33,7 +34,7 @@ on:
           - retain
           - remove
       organization-membership:
-        description: Whether selected users remain organization members
+        description: "keep: leave membership in the config (convert later with the conversion workflow). remove: delete membership through Terraform, which also deletes the user's repository access."
         required: true
         default: keep
         type: choice
@@ -224,7 +225,7 @@ jobs:
             echo "Affected users: ${AFFECTED_USERS:-none}"
             echo "Alumni repository (direct pull): ${ALUMNI_REPOSITORY:-not set}"
             echo "Evidence and unresolved archived access: ${GITHUB_SERVER_URL}/${GITHUB_REPOSITORY}/actions/runs/${GITHUB_RUN_ID}"
-            echo 'For staged cleanup, apply and verify grants (including archived repositories) while retaining membership; only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
+            echo 'For staged cleanup, apply and verify grants while retaining membership (grants on archived repositories are removed separately, see https://github.com/filecoin-project/github-mgmt/issues/259); only then manually convert the approved users and run Sync. This PR is not authorization to convert or a seat audit.'
           } > "${body}"
 
           git checkout -B "${branch}"

@@ -86,7 +86,7 @@ describe('update members', () => {
   })
 
   it('writes review artifacts without saving config until candidate evidence is approved', async () => {
-    const config = new Config('members:\n  member: [alice]\n')
+    const config = new Config('members:\n  member: [alice, bob]\n')
     const configMock = mock.method(Config, 'FromPath', () => config)
     const saveMock = mock.method(config, 'save', () => {})
     let inaccessibleArchive = false
@@ -96,17 +96,40 @@ describe('update members', () => {
       async () =>
         ({
           client: {
-            repos: {listForOrg: 'inventory', listCollaborators: 'archived'},
+            repos: {
+              listForOrg: 'inventory',
+              listCollaborators: 'archived',
+              listActivities: 'activities'
+            },
             pulls: {},
             issues: {},
             activity: {},
-            paginate: async (endpoint: string) => {
-              if (endpoint === 'archived')
-                throw Object.assign(new Error('denied'), {status: 403})
-              return inaccessibleArchive && endpoint === 'inventory'
-                ? [{name: 'archive', archived: true}]
-                : []
-            }
+            paginate: Object.assign(
+              async (endpoint: string) => {
+                if (endpoint === 'archived')
+                  throw Object.assign(new Error('denied'), {status: 403})
+                if (endpoint !== 'inventory') return []
+                return inaccessibleArchive
+                  ? [{name: 'archive', archived: true}]
+                  : [{name: 'public', visibility: 'public', html_url: 'url'}]
+              },
+              {
+                iterator: async function* (endpoint: string) {
+                  yield {
+                    data:
+                      endpoint === 'activities'
+                        ? [
+                            {
+                              activity_type: 'push',
+                              actor: {login: 'bob'},
+                              timestamp: '2026-12-01T00:00:00Z'
+                            }
+                          ]
+                        : []
+                  }
+                }
+              }
+            )
           }
         }) as unknown as GitHub
     )
@@ -140,6 +163,11 @@ describe('update members', () => {
         true
       )
       assert.equal(readFileSync('MEMBER_CANDIDATES.txt', 'utf8'), 'alice\n')
+      // bob is active; the public artifact keeps evidence for candidates only.
+      assert.deepEqual(
+        JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8')).evidence,
+        []
+      )
       process.env.REVIEWED_USERS = 'alice'
       await runUpdateMembers()
       assert.equal(saveMock.mock.callCount(), 1)
@@ -150,7 +178,7 @@ describe('update members', () => {
       const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
       assert.equal(report.archivedAccessComplete, false)
       assert.equal(report.blocked, true)
-      assert.equal(config.getResources(Member).length, 1)
+      assert.equal(config.getResources(Member).length, 2)
     } finally {
       process.chdir(cwd)
       for (const key of keys) {
