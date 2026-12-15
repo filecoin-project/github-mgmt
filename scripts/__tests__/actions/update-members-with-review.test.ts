@@ -114,7 +114,7 @@ describe('update members with review', () => {
 
   it('writes review artifacts without saving config until candidate evidence is approved', async () => {
     const config = new Config(
-      'members:\n  member: [alice, bob]\nrepositories:\n  public:\n    visibility: public\n  archive:\n    archived: true\n'
+      'members:\n  member: [alice, bob, dana]\nrepositories:\n  public:\n    visibility: public\n  archive:\n    archived: true\n'
     )
     const configMock = mock.method(Config, 'FromPath', () => config)
     const saveMock = mock.method(config, 'save', () => {})
@@ -124,6 +124,7 @@ describe('update members with review', () => {
       'getGitHub',
       async () =>
         ({
+          listInvitations: async () => [{login: 'Dana'}],
           client: {
             repos: {
               listForOrg: 'inventory',
@@ -191,7 +192,17 @@ describe('update members with review', () => {
         JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8')).blocked,
         true
       )
+      // dana is a pending invitee: reported, never a candidate.
       assert.equal(readFileSync('MEMBER_CANDIDATES.txt', 'utf8'), 'alice\n')
+      assert.deepEqual(
+        JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
+          .pendingInvitations,
+        ['dana']
+      )
+      assert.match(
+        readFileSync('MEMBER_UPDATE_REPORT.md', 'utf8'),
+        /### Pending invitations\n[^#]*- dana/
+      )
       // bob is active; the public artifact keeps evidence for candidates only.
       assert.deepEqual(
         JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8')).evidence,
@@ -207,7 +218,7 @@ describe('update members with review', () => {
       const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
       assert.equal(report.archivedAccessComplete, false)
       assert.equal(report.blocked, true)
-      assert.equal(config.getResources(Member).length, 2)
+      assert.equal(config.getResources(Member).length, 3)
     } finally {
       process.chdir(cwd)
       for (const key of keys) {
@@ -298,6 +309,7 @@ repositories:
       'getGitHub',
       async () =>
         ({
+          listInvitations: async () => [],
           client: {
             repos: {
               listForOrg: 'inventory',

@@ -239,7 +239,8 @@ export function describeMemberUpdateReport(
   candidates: string[],
   needsReview: string[],
   audit: ActivityAudit,
-  subjects: Subjects = 'members'
+  subjects: Subjects = 'members',
+  invited: string[] = []
 ): string {
   const text = SUBJECT_RULES[subjects].report
   const failuresBySource = new Map<string, CollectionFailure[]>()
@@ -309,6 +310,14 @@ export function describeMemberUpdateReport(
         ]
       : ['None.']),
     '',
+    ...(invited.length
+      ? [
+          '### Pending invitations',
+          "These users were invited but haven't joined, so they aren't candidates. Cancel stale invitations in the GitHub UI or with gh.",
+          ...capped(invited.map(username => `- ${username}`)),
+          ''
+        ]
+      : []),
     '### Access this PR does not remove: archived repositories',
     text.archived,
     ...(archived.length
@@ -379,6 +388,7 @@ async function checkLiveAlumniRepository(
 }
 
 type MemberReview = {
+  invited: string[]
   candidates: string[]
   needsReview: string[]
   blocked: boolean
@@ -391,7 +401,7 @@ function writeReviewArtifacts(
   alumniRepository: string | undefined,
   review: MemberReview
 ): void {
-  const {candidates, needsReview, blocked, audit} = review
+  const {invited, candidates, needsReview, blocked, audit} = review
   fs.writeFileSync(
     'MEMBER_ACTIVITY.json',
     JSON.stringify(
@@ -402,6 +412,7 @@ function writeReviewArtifacts(
         cutoffDate: inputs.cutoffDate,
         alumniRepository,
         reviewedUsers: inputs.reviewedUsers,
+        pendingInvitations: invited,
         candidates,
         needsReview,
         blocked,
@@ -431,7 +442,8 @@ function writeReviewArtifacts(
       candidates,
       needsReview,
       audit,
-      inputs.subjects
+      inputs.subjects,
+      invited
     ) +
       (blocked && !needsReview.length
         ? '\n\nNo config changes generated: resolve archived access before removing organization membership.\n'
@@ -451,7 +463,16 @@ export async function runUpdateMembersWithReview(): Promise<void> {
   if (alumniRepository)
     await checkLiveAlumniRepository(github, alumniRepository)
 
-  const pool = rules.pool(config, alumniRepository)
+  // Sync records pending invitations as members. Invitees haven't joined,
+  // so there's no activity to review: they're reported, not selected.
+  const pending = new Set(
+    (await github.listInvitations()).flatMap(invitation =>
+      invitation.login ? [invitation.login.toLowerCase()] : []
+    )
+  )
+  const fullPool = rules.pool(config, alumniRepository)
+  const invited = fullPool.filter(username => pending.has(username))
+  const pool = fullPool.filter(username => !pending.has(username))
   const audit = await collectMemberActivity(
     github,
     inputs.since,
@@ -469,6 +490,7 @@ export async function runUpdateMembersWithReview(): Promise<void> {
     needsReview.length > 0 ||
     (inputs.organizationMembership === 'remove' && archivedAccessUnresolved)
   writeReviewArtifacts(config, inputs, alumniRepository, {
+    invited,
     candidates,
     needsReview,
     blocked,
