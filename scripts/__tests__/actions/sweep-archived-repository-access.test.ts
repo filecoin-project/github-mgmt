@@ -278,6 +278,7 @@ describe('archived repository access API', () => {
             edges: [
               {
                 node: {login: 'someone'},
+                permission: 'ADMIN',
                 permissionSources: sources.map(s => ({
                   permission: 'WRITE',
                   roleName: s.roleName,
@@ -304,15 +305,14 @@ describe('archived repository access API', () => {
     ])
   })
 
-  it('refuses to list a collaborator without a direct grant', async () => {
+  it('records the highest role when the direct source is not visible', async () => {
     const api = createArchivedAccessApi(
-      clientWithSources([{roleName: 'admin', typename: 'Team'}]),
+      clientWithSources([{roleName: null, typename: 'Organization'}]),
       'example'
     )
-    await assert.rejects(
-      api.listGrants('old-a'),
-      /no direct grant found for someone/
-    )
+    assert.deepEqual(await api.listGrants('old-a'), [
+      {kind: 'user', name: 'someone', permission: 'admin (highest role)'}
+    ])
   })
 })
 
