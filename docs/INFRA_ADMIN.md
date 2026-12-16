@@ -27,13 +27,15 @@ The [read-only App](https://github.com/organizations/filecoin-project/settings/a
 | --- | --- | --- | --- | --- |
 | [`read`][read] | Any | `RO_GITHUB_APP_*` | Read-only role for classification, Plan, Comment, Fix, and Access Report | [Plan] (`classify`, non-destructive `plan`, `comment`), [Fix] (`fix`), [Apply] (`prepare`, `classify`), [Access Report](../.github/workflows/access-report.yml), [Update Members](../.github/workflows/update-members.yml) draft runs |
 | [`write`][write] | `master` | `RW_GITHUB_APP_*` | Read-write role for Apply, Sync, and Clean | [Apply] (`apply`), [Sync] (`sync`), [Clean], [Labels] |
-| [`push`][push] | `master` | `RW_GITHUB_APP_*`, and `RO_GITHUB_APP_*` for [Clean Up] | None | [Sync] (`push`), [Fix] (`push`), [Update], [Clean Up] |
+| [`push`][push] | `master` | `RW_GITHUB_APP_*`, and `RO_GITHUB_APP_*` for [Clean Up] | None | [Sync] (`push`), [Fix] (`push`), [Update], [Clean Up], [Update Members](../.github/workflows/update-members.yml) runs that create a PR |
+| [`write-allow-destroy`][write-allow-destroy] | `master` | `RW_GITHUB_APP_*` | None | [Convert Member to Outside Collaborator (temporary)](../.github/workflows/convert-member-to-outside-collaborator.yml), [Sweep Archived Repository Access] removal runs |
 
-Why three environments:
+Why these environments:
 
 - `read` runs on PRs, before the change is reviewed, so it allows any branch and gets only the read-only App and the read-only state role. An unmerged PR can't change filecoin-project's GitHub settings or the Terraform state. On PR events, [Plan] and [Fix] run the base branch workflow and use the PR's `github/` directory as input.
 - `write` changes filecoin-project's GitHub settings and the Terraform state. Only workflows running from `master` can use it, and the normal reviewed-PR flow controls what reaches `master`, so in practice only reviewed and merged code gets the read-write App and the state writer role. The read-write AWS role trusts only this environment.
 - `push` commits generated changes back to this repository (formatted YAML, Sync results, updated PR branches). It needs the read-write App to push, but not the Terraform state, so it has no AWS role. [Fix]'s `push` job runs on PR events and pushes formatted YAML to the PR branch, which is another reason to keep state access out of `push`.
+- `write-allow-destroy` changes GitHub directly, outside Terraform: it converts members and removes grants on archived repositories. It needs a reviewer's approval and `ALLOW_DESTROY=true`, and has no AWS role.
 
 The App secrets exist only in these environments, so a job without `environment:` gets no App credentials.
 
@@ -138,8 +140,8 @@ Verify the workspace and match the lock path from the error to the state lock ob
 
 ## Rotate GitHub App credentials
 
-1. An App manager opens the App's settings and generates a new private key. Update `RO_GITHUB_APP_PEM_FILE` in both [`read`][read] and [`push`][push], or `RW_GITHUB_APP_PEM_FILE` in both [`write`][write] and [`push`][push], depending on the App being rotated.
-2. Verify the new credentials on the affected workflows: [Plan] and [Fix] for `read`, an [Apply] or [Sync] for `write`, and a token-generating job for `push`. Verify the read-only key in `push` on an approved [Clean Up] run; that workflow can update the cleanup branch.
+1. An App manager opens the App's settings and generates a new private key. Update `RO_GITHUB_APP_PEM_FILE` in both [`read`][read] and [`push`][push], or `RW_GITHUB_APP_PEM_FILE` in [`write`][write], [`push`][push] and [`write-allow-destroy`][write-allow-destroy], depending on the App being rotated.
+2. Verify the new credentials on the affected workflows: [Plan] and [Fix] for `read`, an [Apply] or [Sync] for `write`, a token-generating job for `push`, and the next approved conversion or sweep removal run for `write-allow-destroy`. Verify the read-only key in `push` on an approved [Clean Up] run; that workflow can update the cleanup branch.
 3. In the App's **Credentials → Key pairs** settings, match the old entry by fingerprint and delete it after verifying the replacement. Confirm that the old fingerprint is absent. [GitHub App key management](https://docs.github.com/en/apps/creating-github-apps/authenticating-with-a-github-app/managing-private-keys-for-github-apps#deleting-private-keys)
 
 ## Upgrade from upstream
