@@ -220,30 +220,18 @@ const SOURCES: Source[] = [
   },
   {
     label: 'releases',
-    async collect({client, params, since, record}) {
-      for await (const {data} of client.paginate.iterator(
-        client.repos.listReleases,
-        params
-      )) {
-        for (const release of data)
-          if (!release.draft)
-            record(
-              'release published',
-              release.author.login,
-              release.published_at,
-              release.html_url
-            )
-        // Releases come roughly newest first; stop after a page that is
-        // entirely older than the cutoff.
-        const older = (date: string | null) => !date || new Date(date) < since
-        if (
-          data.length &&
-          data.every(
-            release => older(release.created_at) && older(release.published_at)
+    // Read in full: releases are listed roughly by creation date, so a draft
+    // created long ago and published recently can sit on any page.
+    async collect({client, params, record}) {
+      const releases = await client.paginate(client.repos.listReleases, params)
+      for (const release of releases)
+        if (!release.draft)
+          record(
+            'release published',
+            release.author.login,
+            release.published_at,
+            release.html_url
           )
-        )
-          break
-      }
     }
   },
   {

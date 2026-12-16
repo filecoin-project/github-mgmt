@@ -322,12 +322,12 @@ describe('member activity evidence', () => {
     }
   })
 
-  it('stops paging each source at the cutoff and sends the expected parameters', async () => {
+  it('stops paging repository activity, issues and pull requests at the cutoff and sends the expected parameters', async () => {
     const since = new Date('2026-09-01')
     const requested: string[] = []
     const params: Record<string, Record<string, unknown>> = {}
     // Each source's first page ends before the cutoff; its second page must
-    // never be requested.
+    // never be requested. (Releases are read in full.)
     const pages: Record<string, unknown[][]> = {
       listActivities: [
         [
@@ -342,26 +342,6 @@ describe('member activity evidence', () => {
           {user: {login: 'b'}, created_at: old, html_url: 'u'}
         ],
         [{user: {login: 'c'}, created_at: old, html_url: 'u'}]
-      ],
-      listReleases: [
-        [
-          {
-            draft: false,
-            author: {login: 'a'},
-            created_at: old,
-            published_at: old,
-            html_url: 'u'
-          }
-        ],
-        [
-          {
-            draft: false,
-            author: {login: 'c'},
-            created_at: old,
-            published_at: old,
-            html_url: 'u'
-          }
-        ]
       ]
     }
     const endpoints = Object.fromEntries(
@@ -443,8 +423,7 @@ describe('member activity evidence', () => {
     )
     assert.deepEqual(requested.sort(), [
       'listActivities page 1',
-      'listForRepo page 1',
-      'listReleases page 1'
+      'listForRepo page 1'
     ])
     const sinceIso = since.toISOString()
     assert.equal(params.listCommentsForRepo.since, sinceIso)
