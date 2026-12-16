@@ -405,7 +405,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -499,9 +499,8 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - LexLuthr
-      push:
         - beck-8
+        - LexLuthr
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -563,8 +562,9 @@ repositories:
     allow_update_branch: true
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
+      push:
         - FilOzzy
         - web3-bot
       triage:
@@ -734,10 +734,10 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - LexLuthr
         - snadrus
       push:
-        - beck-8
         - FilOzzy
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -759,18 +759,19 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - jennijuju
         - LexLuthr
         - magik6k
         - ZenGround0
+      maintain:
+        - strahe
       push:
         # These FilOz team members have push access so they approve/push PRs to development/feature branches.
         # Repo branch protections rules or rulesets are used to ensure these individuals can't push to `main`.
-        - beck-8
         - frrist
         - Kubuxu
         - rjan90
-        - strahe
         - wjmelements
       triage:
         - FilOzzy
@@ -1145,6 +1146,7 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - jennijuju
       maintain:
         - eshon
@@ -1156,7 +1158,6 @@ repositories:
         - andyschwab
         - Angelo-gh3990
         - barbaraperic
-        - beck-8
         - bobdubois
         - dannyob
         - gayatrigt
@@ -1222,7 +1223,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1244,10 +1245,9 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - LexLuthr
         - snadrus
-      push:
-        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1373,12 +1373,12 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - SgtPooki
       maintain:
         - rjan90
       push:
         - aschmahmann
-        - beck-8
         - BravoNatalie
         - davidgasquez
         - FilOzzy
@@ -2748,13 +2748,13 @@ repositories:
     collaborators:
       admin:
         - arajasek
+        - beck-8
         - ognots
       maintain:
         - LexLuthr
       pull:
         - turinglabsorg
       push:
-        - beck-8
         - irenegia
         - ribasushi
         - scotthconner
@@ -2780,10 +2780,10 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
+      admin:
+        - beck-8
       pull:
         - LesnyRumcajs
-      push:
-        - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2803,8 +2803,9 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
+      push:
         - cortze
         - parthshah1
       triage:
@@ -2831,7 +2832,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
       triage:
         - ribasushi # Independent contributor active on various Lotus issues.  Now can assign labels and leave reviews.
@@ -2928,6 +2929,7 @@ repositories:
       push:
         - AnomalRoil
         - irenegia
+        - JAG-UK
         - jnthnvctr
         - ZenGround0
     has_discussions: false
@@ -3267,6 +3269,7 @@ repositories:
     archived: false
     collaborators:
       admin:
+        - beck-8
         - BigLep
         - jennijuju
         - Kubuxu
@@ -3276,7 +3279,6 @@ repositories:
         - snadrus
         - ZenGround0
       push:
-        - beck-8
         - hugomrdias
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3355,7 +3357,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3384,7 +3386,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3405,7 +3407,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      push:
+      admin:
         - beck-8
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -4161,10 +4163,8 @@ teams:
     members:
       maintainer:
         - LexLuthr
-        - magik6k
         - snadrus
       member:
-        - Reiers
         - ZenGround0
   Data Programs:
     create_default_maintainer: false
