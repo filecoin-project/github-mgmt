@@ -18,6 +18,7 @@ import {
   selectCandidates,
   validateAlumniRepository
 } from '../../src/actions/update-members-with-review.js'
+import type {ActivityEvidence} from '../../src/actions/shared/member-activity.js'
 import {Member} from '../../src/resources/member.js'
 import {RepositoryCollaborator} from '../../src/resources/repository-collaborator.js'
 
@@ -32,7 +33,10 @@ describe('update members with review', () => {
   })
 
   it('selects users without activity since the cutoff, oldest first, with only, ignore and limit', () => {
-    const evidence = (username: string, createdAt: string) => ({
+    const evidence = (
+      username: string,
+      createdAt: string
+    ): ActivityEvidence => ({
       username,
       createdAt,
       kind: 'push',
