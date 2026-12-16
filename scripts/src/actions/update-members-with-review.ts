@@ -7,6 +7,7 @@ import * as fs from 'node:fs'
 import {pathToFileURL} from 'url'
 import {Config} from '../yaml/config.js'
 import {Member} from '../resources/member.js'
+import {TeamMember} from '../resources/team-member.js'
 import {Repository, Visibility} from '../resources/repository.js'
 import {
   Permission,
@@ -254,6 +255,7 @@ export function describeMemberUpdateReport(
   const archived = audit.archivedAccess.filter(access =>
     candidates.includes(access.username)
   )
+  const latest = latestActivity(audit.evidence)
   return [
     text.heading,
     '',
@@ -270,14 +272,15 @@ export function describeMemberUpdateReport(
       .slice(0, 200)
       .map(
         username =>
-          `- ${username}: ${needsReview.includes(username) ? 'not yet approved' : 'approved in reviewed-users'}`
+          `- ${username}: ${needsReview.includes(username) ? 'not yet approved' : 'approved in reviewed-users'}; ${latest.has(username) ? `last activity seen ${latest.get(username)?.toISOString().slice(0, 10)}` : 'no activity seen'}`
       ),
     'The complete list is in MEMBER_CANDIDATES.txt.',
     '',
     '### Before approving a candidate',
-    'A candidate is someone the scan saw no activity from since the cutoff. Before adding them to reviewed-users, check for activity the scan cannot see:',
+    'With a cutoff, a candidate is someone the scan saw no activity from since then. With `only` and no cutoff, candidates are picked by hand and may be active: the line above shows the last activity seen in the preceding 90 days. Before adding a candidate to reviewed-users, check for activity the scan cannot see:',
     ...SCAN_LIMITS.map(limit => `- ${limit}`),
     '- Work outside GitHub, and any repositories listed under scan failures below.',
+    '- Whether their only access is a pending invitation: Sync records pending repository invitations as grants.',
     'Then decide exceptions and notice with maintainers.',
     '',
     '### Scan failures',
@@ -402,6 +405,7 @@ function writeReviewArtifacts(
   review: MemberReview
 ): void {
   const {invited, candidates, needsReview, blocked, audit} = review
+  const latest = latestActivity(audit.evidence)
   fs.writeFileSync(
     'MEMBER_ACTIVITY.json',
     JSON.stringify(
@@ -417,18 +421,35 @@ function writeReviewArtifacts(
         needsReview,
         blocked,
         scanLimits: SCAN_LIMITS,
-        ...audit,
-        // The artifact is public: keep per-user data for candidates only.
-        evidence: audit.evidence.filter(item =>
-          candidates.includes(item.username)
+        // The artifact is public, so it holds per-user data for candidates
+        // only, and no activity details: just the date of the last activity
+        // seen, if any.
+        lastActivitySeen: Object.fromEntries(
+          candidates.flatMap(username => {
+            const last = latest.get(username)
+            return last ? [[username, last.toISOString()]] : []
+          })
         ),
+        failures: audit.failures,
+        unattributed: audit.unattributed,
+        archivedAccessComplete: audit.archivedAccessComplete,
         archivedAccess: audit.archivedAccess.filter(access =>
           candidates.includes(access.username)
         ),
+        // What a mistaken removal is restored from.
         before: Object.fromEntries(
-          Object.entries(getAccessSummaryFrom(config)).filter(([username]) =>
-            candidates.includes(username)
-          )
+          Object.entries(getAccessSummaryFrom(config))
+            .filter(([username]) => candidates.includes(username))
+            .map(([username, access]) => [
+              username,
+              {
+                ...access,
+                teamRoles: config
+                  .getResources(TeamMember)
+                  .filter(member => member.username.toLowerCase() === username)
+                  .map(member => ({team: member.team, role: member.role}))
+              }
+            ])
         )
       },
       null,

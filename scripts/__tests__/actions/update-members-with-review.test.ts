@@ -114,7 +114,7 @@ describe('update members with review', () => {
 
   it('writes review artifacts without saving config until candidate evidence is approved', async () => {
     const config = new Config(
-      'members:\n  member: [alice, bob, dana]\nrepositories:\n  public:\n    visibility: public\n  archive:\n    archived: true\n'
+      'members:\n  member: [alice, bob, dana]\nrepositories:\n  public:\n    visibility: public\n  archive:\n    archived: true\nteams:\n  core:\n    members:\n      maintainer: [alice]\n'
     )
     const configMock = mock.method(Config, 'FromPath', () => config)
     const saveMock = mock.method(config, 'save', () => {})
@@ -203,11 +203,26 @@ describe('update members with review', () => {
         readFileSync('MEMBER_UPDATE_REPORT.md', 'utf8'),
         /### Pending invitations\n[^#]*- dana/
       )
-      // bob is active; the public artifact keeps evidence for candidates only.
-      assert.deepEqual(
-        JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8')).evidence,
-        []
+      // The public artifact has no activity details, and per-user data only
+      // for candidates (bob is active), with team roles for restoring them.
+      const artifact = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
+      assert.equal(artifact.evidence, undefined)
+      assert.deepEqual(artifact.lastActivitySeen, {})
+      assert.deepEqual(Object.keys(artifact.before), ['alice'])
+      assert.deepEqual(artifact.before.alice.teamRoles, [
+        {team: 'core', role: 'maintainer'}
+      ])
+      // With only and no cutoff, an active user can be picked by hand; the
+      // report says they were active.
+      process.env.CUTOFF_DATE = ''
+      process.env.ONLY = 'bob'
+      await runUpdateMembersWithReview()
+      assert.match(
+        readFileSync('MEMBER_UPDATE_REPORT.md', 'utf8'),
+        /- bob: not yet approved; last activity seen 2026-12-01/
       )
+      process.env.CUTOFF_DATE = '2026-09-01'
+      delete process.env.ONLY
       process.env.REVIEWED_USERS = 'alice'
       await runUpdateMembersWithReview()
       assert.equal(saveMock.mock.callCount(), 1)

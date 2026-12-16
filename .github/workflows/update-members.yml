@@ -269,7 +269,7 @@ jobs:
 
           title="Update members for ${ORGANIZATION}"
           if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
-            title="Remove grants of inactive outside collaborators for ${ORGANIZATION}"
+            title="Remove outside collaborator grants for ${ORGANIZATION}"
           fi
 
           git checkout -B "${branch}"
