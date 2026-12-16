@@ -157,7 +157,7 @@ jobs:
             echo "- Ignore: \`${IGNORE:-not set}\`"
             echo "- Only: \`${ONLY:-not set}\`"
             if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
-              echo "- Public repo access: \`not used for outside collaborators (all grants removed)\`"
+              echo "- Public repo access: \`not used for outside collaborators (every grant removed except on the alumni repository)\`"
             else
               echo "- Public repo access: \`${PUBLIC_REPO_ACCESS}\`"
             fi
@@ -234,7 +234,7 @@ jobs:
           body="$(mktemp)"
           public_repo_access="${PUBLIC_REPO_ACCESS}"
           if [[ "${SUBJECTS}" == 'outside-collaborators' ]]; then
-            public_repo_access='not used for outside collaborators (all grants removed)'
+            public_repo_access='not used for outside collaborators (every grant removed except on the alumni repository)'
           fi
           {
             echo 'The changes in this PR were made by a bot. Please review carefully.'

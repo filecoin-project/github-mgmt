@@ -302,8 +302,9 @@ repositories:
   alumni:
     visibility: public
     collaborators:
-      pull:
+      push:
         - carol
+      pull:
         - erin
   private-repo:
     visibility: private
@@ -361,9 +362,11 @@ repositories:
       assert.deepEqual(
         config
           .getResources(RepositoryCollaborator)
-          .map(grant => `${grant.repository}:${grant.username}`)
+          .map(
+            grant => `${grant.repository}:${grant.username}:${grant.permission}`
+          )
           .sort(),
-        ['alumni:carol', 'alumni:erin', 'private-repo:alice']
+        ['alumni:carol:push', 'alumni:erin:pull', 'private-repo:alice:push']
       )
       assert.equal(config.getResources(Member).length, 1)
       const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))

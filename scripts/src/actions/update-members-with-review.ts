@@ -71,7 +71,7 @@ type SubjectRules = {
   // The public-repo-access to apply, given the workflow input.
   publicRepoAccess: (input: PublicRepoAccess) => PublicRepoAccess
   // give: every candidate gets a pull grant on the alumni repository.
-  // keep: candidates keep the alumni grant they already have.
+  // keep: candidates keep the alumni grant they already have, unchanged.
   alumniGrant: 'give' | 'keep'
   report: {
     heading: string
@@ -527,29 +527,24 @@ export async function runUpdateMembersWithReview(): Promise<void> {
     core.setOutput('affected-users-json', '[]')
     return
   }
-  const alumniHolders = new Set(
-    config
-      .getResources(RepositoryCollaborator)
-      .filter(
-        grant =>
-          grant.repository.toLowerCase() === alumniRepository?.toLowerCase()
-      )
-      .map(grant => grant.username.toLowerCase())
-  )
+  // Outside collaborators keep their alumni grant exactly as it was.
+  const keptAlumniGrants = config
+    .getResources(RepositoryCollaborator)
+    .filter(
+      grant =>
+        rules.alumniGrant === 'keep' &&
+        grant.repository.toLowerCase() === alumniRepository?.toLowerCase() &&
+        candidates.includes(grant.username.toLowerCase())
+    )
   const affectedUsers = updateMembersConfig(
     config,
     candidates,
     rules.publicRepoAccess(inputs.publicRepoAccess),
     inputs.organizationMembership
   )
-  if (alumniRepository)
-    grantAlumniAccess(
-      config,
-      rules.alumniGrant === 'give'
-        ? candidates
-        : candidates.filter(username => alumniHolders.has(username)),
-      alumniRepository
-    )
+  for (const grant of keptAlumniGrants) config.addResource(grant)
+  if (alumniRepository && rules.alumniGrant === 'give')
+    grantAlumniAccess(config, candidates, alumniRepository)
 
   config.save()
 
