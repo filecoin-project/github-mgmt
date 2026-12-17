@@ -775,6 +775,10 @@ repositories:
       pull:
         - arajasek
         - pk-controller
+      push:
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether openworklabbot is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
+        - openworklabbot
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2738,6 +2742,9 @@ repositories:
     collaborators:
       admin:
         - LaurenSpiegel
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether starboard-devops is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
+        - starboard-devops
         - Terryhung
     files:
       .github/dependabot.yml:
@@ -3595,6 +3602,10 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
+      admin:
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether starboard-devops is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
+        - starboard-devops
       pull:
         - momack2
         - nicola
