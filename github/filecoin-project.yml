@@ -236,9 +236,6 @@ repositories:
     advanced_security: false
     allow_update_branch: true
     archived: false
-    collaborators:
-      push:
-        - alexytsu
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -283,11 +280,8 @@ repositories:
         - Amin-Foundation
         - decentramike
         - JAG-UK
-        - Kevin-FF-USA
         - martapiekarska
         - willscott
-      push:
-        - filecoin-watchdog
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -306,11 +300,9 @@ repositories:
         - Amin-Foundation
         - decentramike
         - JAG-UK
-        - Kevin-FF-USA
         - martapiekarska
         - willscott
       push:
-        - CharlyMartin
         - Filip-L
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -325,6 +317,162 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
+    collaborators:
+      pull:
+        - 0xleastwood
+        - 1475notary
+        - 1ane-1
+        - 4l8ee
+        - aagdere
+        - aaitor
+        - abelsoares
+        - achalvs
+        - aetorresdev
+        - aleksatoljic
+        - alexandrricov
+        - alexmcon
+        - alexxnica
+        - alexytsu
+        - aminejvm
+        - andr11111
+        - andreirykov
+        - andrejrakic
+        - angelo-gh3990
+        - angelopez10
+        - anjor
+        - aronchick
+        - assaf-anchor
+        - bajohns
+        - barbaraperic
+        - blockmakeronline
+        - bmcnabb25
+        - bobdubois
+        - bokimilinkovic
+        - brdji
+        - carlosdimatteo
+        - charlymartin
+        - claudiorodr
+        - clriesco
+        - cryptowhizzard
+        - d3as8a
+        - darnellwashington
+        - daviddias
+        - destore2023
+        - dwhjames
+        - dzmbs
+        - elestrias
+        - emilymariahh
+        - fabriziogianni7
+        - fenbushi-filecoin
+        - fireflyhz
+        - flyworker
+        - frm
+        - galen-mcandrew
+        - garygjg
+        - gnattishness
+        - gndclouds
+        - haochizzle
+        - harisbutt
+        - harrm
+        - ialberquilla
+        - ireneyoung
+        - isabellabcj
+        - jacarte
+        - jamerduhgamer
+        - jbesraa
+        - joannaong
+        - joekingss
+        - johannes-jp
+        - jordattebayo
+        - josepablofm78
+        - joshua-ne
+        - joss-hua
+        - justanothersynth
+        - kacperzuk-neti
+        - katarinaketi
+        - kernelogic
+        - kevin-ff-usa
+        - kirk-baird
+        - kokal33
+        - ksaynice
+        - lanebloxico
+        - liyunzhi-666
+        - llifezou
+        - lordshashank
+        - luckyparadise
+        - maksmore
+        - markusbkoch
+        - martinalong
+        - masaakinawatani
+        - matrixstorage
+        - maxvint
+        - megtei
+        - milos1731
+        - milosmarkoni
+        - mpal0208
+        - mrjavazhao
+        - mstojanovicbloxico
+        - mzargham
+        - natolichris
+        - ndrewmin
+        - neogeweb3
+        - nestorolivaresh
+        - newmai
+        - nicole-code
+        - niwandao
+        - ognots
+        - onkar-san
+        - orvn
+        - panges2
+        - pap1ll0n
+        - parkan
+        - peterlouis
+        - philippbanhardt
+        - pingwindyktator
+        - pluskitofficial
+        - quietliu01
+        - ravish1729
+        - rayshitou
+        - redransil
+        - richardherold
+        - s0nik42
+        - schreck23
+        - schwartz10
+        - scotthconner
+        - shuaozhang
+        - simonatsn
+        - splumms
+        - ssallam
+        - sunnyiscoming
+        - suzannaaltman
+        - svvimming
+        - tanisha-fil
+        - tarafanlin
+        - tchataigner
+        - tiago258
+        - tikagan
+        - timwilliams00
+        - tjsmck
+        - tmellan
+        - tom-originstorage
+        - tubergen
+        - uonai
+        - vikstrous2
+        - vkalghatgi
+        - vojimirovich
+        - vonum
+        - wer1st
+        - wertikalk
+        - whiteflamingo
+        - xinaxu
+        - xnmatrixsv
+        - y-ang2010
+        - yanlozovskyi
+        - zamith
+        - zedt3ster
+        - zepedroresende
+        - zl03jsj
+        - zorlin
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -627,9 +775,9 @@ repositories:
       pull:
         - arajasek
         - pk-controller
-        - YanLozovskyi
       push:
-        - maksmore
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether openworklabbot is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
         - openworklabbot
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -653,7 +801,6 @@ repositories:
         - jennijuju
         - momack2
         - rjan90
-        - Tanisha-fil
       maintain:
         - dannyob
         - eshon
@@ -662,16 +809,10 @@ repositories:
       push:
         - arajasek
         - dkkapur
-        - Onkar-san
         - vnessasgrt
-        # Onkar-san's permissions are temporary to enable self-service moderation of https://github.com/filecoin-project/community/discussions/744 
-        # They need write permissions per https://docs.github.com/en/communities/moderating-comments-and-conversations/managing-disruptive-comments 
-        # This can be removed 2025-12-01 (1st December, 2025).
 
       triage:
         - ec2
-        - haochizzle
-        - timguo-ipfs
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -704,7 +845,6 @@ repositories:
         - decentramike
         - rjan90
       push:
-        - Tanisha-fil
         - ThatGuyLLC
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -856,10 +996,8 @@ repositories:
       maintain:
         - eshon
         - figureouter
-        - philippbanhardt
       push:
         - arajasek
-        - pap1ll0n
         - SeedingTrees
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -1099,9 +1237,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -1157,9 +1292,6 @@ repositories:
         - trruckerfling
       push:
         - andyschwab
-        - Angelo-gh3990
-        - barbaraperic
-        - bobdubois
         - dannyob
         - gayatrigt
         - hammertoe
@@ -1206,7 +1338,6 @@ repositories:
     collaborators:
       push:
         - arajasek
-        - ognots
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1296,7 +1427,6 @@ repositories:
         - bobbyslife
         - gayatrigt
         - matthendrian
-        - mpal0208
         - TippyFlitsUK
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1417,7 +1547,6 @@ repositories:
       admin:
         - dkkapur
       maintain:
-        - AlexxNica
         - willscott
     files:
       .github/dependabot.yml:
@@ -1477,17 +1606,10 @@ repositories:
     collaborators:
       admin:
         - BlocksOnAChain
-        - scotthconner
       push:
-        - 4l8ee
-        - andrejrakic
         - arajasek
-        - dzmbs
-        - milos1731
         - snissn
         - vesahc
-        - vonum
-        - wertikalk
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1528,7 +1650,6 @@ repositories:
         - andyschwab
       pull:
         - arajasek
-        - Isabellabcj
       push:
         - filipagr
         - momack2
@@ -1600,19 +1721,12 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
         - dkkapur
-        - kacperzuk-neti
         - lukasz-wal
-        - panges2
         - willscott
       push:
         - CodeWarriorr
         - Filip-L
-        - justanothersynth
-        - orvn
-        - pingwindyktator
         - tmaciej-neti
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1629,15 +1743,11 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
         - dkkapur
-        - kacperzuk-neti
         - lukasz-wal
         - willscott
       push:
         - Filip-L
-        - pingwindyktator
         - tmaciej-neti
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1654,11 +1764,8 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
         - dkkapur
         - Filip-L
-        - kacperzuk-neti
         - lukasz-wal
         - willscott
     has_discussions: false
@@ -1676,17 +1783,8 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
         - dkkapur
-        - jbesraa
-        - justanothersynth
-        - kokal33
-        - orvn
-        - panges2
         - willscott
-      push:
-        - data-programs
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1730,7 +1828,6 @@ repositories:
         - SgtPooki
         - ThatGuyLLC
       triage:
-        - filecoin-governance
         - FilOzzy
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -1791,8 +1888,6 @@ repositories:
         - arajasek
         - eshon
         - snissn
-      pull:
-        - WhiteFlamingo
       push:
         - ianconsolata
         - jsoares
@@ -2110,9 +2205,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - Schwartz10
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2514,20 +2606,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - justanothersynth
-        - orvn
-        - svvimming
-      maintain:
-        - splumms
-      push:
-        - D3AS8A
-        - joannaong
-        - nicole-code
-        - redransil
-      triage:
-        - emilymariahh
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2555,9 +2633,6 @@ repositories:
     collaborators:
       admin:
         - GlacierWalrus
-        - ognots
-      push:
-        - aetorresdev
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2616,8 +2691,6 @@ repositories:
     collaborators:
       admin:
         - hannahhoward
-      maintain:
-        - parkan
       push:
         - web3-bot
     files:
@@ -2669,6 +2742,8 @@ repositories:
     collaborators:
       admin:
         - LaurenSpiegel
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether starboard-devops is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
         - starboard-devops
         - Terryhung
     files:
@@ -2750,15 +2825,11 @@ repositories:
       admin:
         - arajasek
         - beck-8
-        - ognots
       maintain:
         - LexLuthr
-      pull:
-        - turinglabsorg
       push:
         - irenegia
         - ribasushi
-        - scotthconner
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2953,10 +3024,7 @@ repositories:
         - Amin-Foundation
         - decentramike
         - dkkapur
-        - fabriziogianni7
-        - ialberquilla
         - jnthnvctr
-        - Kevin-FF-USA
       maintain:
         - Lord-Bach
       push:
@@ -2978,10 +3046,7 @@ repositories:
       admin:
         - dannyob
         - ianconsolata
-        - joekingss
         - macro-ss
-      maintain:
-        - QuietLiu01
       pull:
         - filipagr
     has_discussions: false
@@ -3029,7 +3094,6 @@ repositories:
         - dannyob
         - filecoinfoundation-inf
         - ianconsolata
-        - RichardHerold
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3143,8 +3207,6 @@ repositories:
       admin:
         - arajasek
         - Kubuxu
-      push:
-        - Jacarte
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3460,9 +3522,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      maintain:
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -3488,9 +3547,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -3520,7 +3576,6 @@ repositories:
     collaborators:
       push:
         - arajasek
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -3548,7 +3603,8 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - daviddias
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether starboard-devops is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
         - starboard-devops
       pull:
         - momack2
@@ -3697,11 +3753,8 @@ repositories:
         - olizilla
         - yiannisbot
       maintain:
-        - barbaraperic
         - lanzafame
         - nonsense
-      push:
-        - ognots
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3851,7 +3904,6 @@ repositories:
         - steven004
       maintain:
         - "0x5459"
-        - Joss-Hua
         - LinZexiao
         - simlecode
     has_discussions: false
@@ -3905,11 +3957,9 @@ repositories:
         - LinZexiao
       maintain:
         - arajasek
-        - y-ang2010
       pull:
         - simlecode
       push:
-        - ognots
         - StefanGajic
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -3934,9 +3984,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - Jacarte
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
