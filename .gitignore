@@ -28,3 +28,10 @@ crash.log
 # Include tfplan files to ignore the plan output of command: terraform plan -out=tfplan
 # example: *tfplan*
 *.tfplan
+
+# Enabled only by guarded allow-destroy workflow jobs
+terraform/allow_destroy_override.tf
+# Member cleanup evidence is uploaded as a workflow artifact, not committed.
+scripts/MEMBER_ACTIVITY.json
+scripts/MEMBER_CANDIDATES.txt
+scripts/MEMBER_UPDATE_REPORT.md

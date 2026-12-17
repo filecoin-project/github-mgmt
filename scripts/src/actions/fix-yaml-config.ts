@@ -17,19 +17,7 @@ async function run() {
     isPublic(r)
   )
   await runToggleArchivedRepos()
-  const accessChangesDescription = await runDescribeAccessChanges()
-  core.setOutput(
-    'comment',
-    `The following access changes will be introduced as a result of applying the plan:
-
-<details><summary>Access Changes</summary>
-
-\`\`\`
-${accessChangesDescription}
-\`\`\`
-
-</details>`
-  )
+  core.setOutput('comment', await runDescribeAccessChanges())
   await runFormat()
 }
 

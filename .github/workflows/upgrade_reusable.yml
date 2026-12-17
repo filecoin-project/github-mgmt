@@ -6,13 +6,14 @@ on:
       ref:
         type: string
         required: false
-        description: The github-mgmt-template ref to upgrade to
+        description: The github-as-code ref to upgrade to
         default: master
     secrets:
       GITHUB_APP_ID:
         required: true
       GITHUB_APP_INSTALLATION_ID:
-        required: true
+        description: Deprecated; accepted for existing callers. Installation is discovered from the repository owner.
+        required: false
       GITHUB_APP_PEM_FILE:
         required: true
 
@@ -20,41 +21,43 @@ jobs:
   upgrade:
     name: Upgrade
     runs-on: ubuntu-latest
+    environment: push
     defaults:
       run:
         shell: bash
     steps:
       - name: Generate app token
         id: token
-        uses: tibdex/github-app-token@021a2405c7f990db57f5eae5397423dcc554159c # v1.7.0
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
         with:
-          app_id: ${{ secrets.GITHUB_APP_ID }}
-          installation_id: ${{ secrets.GITHUB_APP_INSTALLATION_ID }}
-          private_key: ${{ secrets.GITHUB_APP_PEM_FILE }}
+          app-id: ${{ secrets.GITHUB_APP_ID }}
+          private-key: ${{ secrets.GITHUB_APP_PEM_FILE }}
+          owner: ${{ github.repository_owner }}
+          repositories: ${{ github.event.repository.name }}
       - name: Checkout GitHub Management template
-        uses: actions/checkout@v3
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
-          repository: protocol/github-mgmt-template
-          path: github-mgmt-template
-          ref: ${{ github.event.inputs.ref }}
+          repository: ipdxco/github-as-code
+          path: github-as-code-template
+          ref: ${{ inputs.ref }}
       - name: Checkout GitHub Management
-        uses: actions/checkout@v3
+        uses: actions/checkout@de0fac2e4500dabe0009e67214ff5f5447ce83dd # v6.0.2
         with:
           path: github-mgmt
           token: ${{ steps.token.outputs.token }}
       - name: Copy files from the template
         run: |
-          for file in $(git ls-files ':!:github/*.yml' ':!:scripts/src/actions/fix-yaml-config.ts' ':!:terraform/*_override.tf' ':!:.github/workflows/*_reusable.yml' ':!:README.md'); do
+          for file in $(git ls-files ':!:github/*.yml' ':!:scripts/src/actions/fix-yaml-config.ts' ':!:terraform/*_override.tf' ':!:.github/dependabot.yml' ':!:.github/workflows/*_reusable.yml' ':!:README.md'); do
             mkdir -p "../github-mgmt/$(dirname "${file}")"
             cp -f "${file}" "../github-mgmt/${file}"
           done
-        working-directory: github-mgmt-template
-      - uses: ./github-mgmt-template/.github/actions/git-config-user
+        working-directory: github-as-code-template
+      - uses: ./github-as-code-template/.github/actions/git-config-user
       - run: |
           git add --all
           git diff-index --quiet HEAD || git commit --message="upgrade@${GITHUB_RUN_ID}"
         working-directory: github-mgmt
-      - uses: ./github-mgmt-template/.github/actions/git-push
+      - uses: ./github-as-code-template/.github/actions/git-push
         env:
           GITHUB_TOKEN: ${{ steps.token.outputs.token }}
         with:

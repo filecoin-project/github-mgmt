@@ -1,0 +1,120 @@
+name: Convert Member to Outside Collaborator (temporary)
+
+# Remove after adopting provider PR #3608 and migrating membership destroy settings.
+on:
+  workflow_dispatch:
+    inputs:
+      organization:
+        description: Organization containing the members
+        required: true
+        type: string
+      usernames:
+        description: Comma- or whitespace-separated members to convert, preserving repository access
+        required: true
+        type: string
+
+jobs:
+  convert:
+    runs-on: ubuntu-latest
+    environment: write-allow-destroy
+    permissions: {}
+    env:
+      ORGANIZATION: ${{ inputs.organization }}
+      USERNAMES: ${{ inputs.usernames }}
+    defaults:
+      run:
+        shell: bash
+    steps:
+      - name: Validate conversion request
+        id: validate
+        env:
+          ALLOW_DESTROY: ${{ vars.ALLOW_DESTROY }}
+        run: |
+          if [[ "${ALLOW_DESTROY}" != 'true' ]]; then
+            echo 'The write-allow-destroy environment must define ALLOW_DESTROY=true.'
+            exit 1
+          fi
+          if [[ ! "${ORGANIZATION}" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]; then
+            echo 'Specify one organization using its GitHub login name.'
+            exit 1
+          fi
+          usernames=()
+          while IFS= read -r username; do
+            [[ -z "${username}" ]] && continue
+            if [[ ! "${username}" =~ ^[A-Za-z0-9][A-Za-z0-9-]*$ ]]; then
+              echo "Invalid GitHub username: ${username}"
+              exit 1
+            fi
+            usernames+=("${username}")
+          done < <(printf '%s' "${USERNAMES}" | tr ',[:space:]' '\n' | tr '[:upper:]' '[:lower:]' | sort -u)
+          if [[ ${#usernames[@]} -eq 0 ]]; then
+            echo 'Specify at least one GitHub username.'
+            exit 1
+          fi
+          printf 'usernames=%s\n' "${usernames[*]}" >> "$GITHUB_OUTPUT"
+      - name: Generate organization app token
+        id: token
+        uses: actions/create-github-app-token@fee1f7d63c2ff003460e3d139729b119787bc349 # v2
+        with:
+          app-id: ${{ secrets.RW_GITHUB_APP_ID }}
+          private-key: ${{ secrets.RW_GITHUB_APP_PEM_FILE }}
+          owner: ${{ inputs.organization }}
+          permission-members: write
+      - name: Convert members
+        env:
+          GH_TOKEN: ${{ steps.token.outputs.token }}
+          USERNAMES: ${{ steps.validate.outputs.usernames }}
+        run: |
+          read -r -a usernames <<< "${USERNAMES}"
+          # Users already converted (for example by an earlier, partial run) are
+          # skipped, so rerunning with the same list is safe.
+          convert=()
+          skipped=()
+          outside=''
+          outside_loaded=false
+          error="$(mktemp)"
+          for username in "${usernames[@]}"; do
+            if membership_state="$(gh api "orgs/${ORGANIZATION}/memberships/${username}" --jq '.state' 2>"${error}")"; then
+              if [[ "${membership_state}" != 'active' ]]; then
+                echo "${username} is not an active member. Pending invitations must be accepted first. No members were converted."
+                exit 1
+              fi
+              convert+=("${username}")
+              continue
+            fi
+            # Only "not a member" (404) may mean the user was already converted.
+            if ! grep -q 'HTTP 404' "${error}"; then
+              echo "Could not check ${username}'s membership: $(cat "${error}"). No members were converted."
+              exit 1
+            fi
+            if [[ "${outside_loaded}" != true ]]; then
+              outside="$(gh api --paginate "orgs/${ORGANIZATION}/outside_collaborators" --jq '.[].login' | tr '[:upper:]' '[:lower:]')"
+              outside_loaded=true
+            fi
+            if ! grep -qxF "${username}" <<< "${outside}"; then
+              echo "${username} is neither a member nor an outside collaborator. No members were converted."
+              exit 1
+            fi
+            skipped+=("${username}")
+          done
+          {
+            echo '## Outside collaborator conversions'
+            echo "Organization: ${ORGANIZATION}. Existing repository access is retained where GitHub permits; team membership is removed."
+            echo
+            echo "Next: run Sync with workspaces=${ORGANIZATION}. This workflow does not update Terraform state or YAML."
+            echo 'Save any merged but unapplied PR diffs first: Sync rewrites YAML from live GitHub and can lose intended changes that have not been applied.'
+            echo 'If intended access changes remain unapplied, update/rebase the original PR (or open a follow-up PR), restore those changes, and review a fresh Plan. If grants were already applied before conversion, verify the Sync result; no cleanup PR needs to be replayed.'
+            echo
+            echo 'Temporary workaround until provider PR https://github.com/integrations/terraform-provider-github/pull/3608 is released, adopted, and membership state is migrated.'
+            echo
+            for username in "${skipped[@]}"; do
+              echo "- Skipped: ${username} (already an outside collaborator)"
+            done
+          } >> "$GITHUB_STEP_SUMMARY"
+          for username in "${convert[@]}"; do
+            if ! gh api --method PUT "orgs/${ORGANIZATION}/outside_collaborators/${username}" -F async=false; then
+              echo "- Failed: ${username}. Stopped; later users were not attempted. Rerunning with the same list skips users already converted. Run Sync for successful conversions." >> "$GITHUB_STEP_SUMMARY"
+              exit 1
+            fi
+            echo "- Converted: ${username}" >> "$GITHUB_STEP_SUMMARY"
+          done
