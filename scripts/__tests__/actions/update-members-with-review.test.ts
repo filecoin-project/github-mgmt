@@ -7,16 +7,13 @@ import {tmpdir} from 'node:os'
 import {join} from 'node:path'
 import {GitHub} from '../../src/github.js'
 import {Config} from '../../src/yaml/config.js'
-import {updateMembersConfig} from '../../src/actions/update-members.js'
 import {
   candidatesNeedingReview,
   describeMemberUpdateReport,
-  grantAlumniAccess,
   outsideCollaborators,
   parseSubjects,
   runUpdateMembersWithReview,
-  selectCandidates,
-  validateAlumniRepository
+  selectCandidates
 } from '../../src/actions/update-members-with-review.js'
 import type {ActivityEvidence} from '../../src/actions/shared/member-activity.js'
 import {Member} from '../../src/resources/member.js'
@@ -59,40 +56,6 @@ describe('update members with review', () => {
       ),
       ['manual', 'never-active', 'old']
     )
-  })
-
-  it('adds and preserves only an alumni pull grant across repeated cleanup runs', () => {
-    const config = new Config(
-      'members:\n  member: [alice]\nrepositories:\n  alumni:\n    visibility: public\n  other:\n    visibility: public\n    collaborators:\n      admin: [alice]\n'
-    )
-    for (let i = 0; i < 2; i++) {
-      updateMembersConfig(config, ['alice'], 'remove', 'keep')
-      grantAlumniAccess(config, ['alice'], 'alumni')
-      assert.deepEqual(
-        config
-          .getResources(RepositoryCollaborator)
-          .map(grant => [grant.repository, grant.username, grant.permission]),
-        [['alumni', 'alice', 'pull']]
-      )
-      assert.equal(config.getResources(Member).length, 1)
-    }
-  })
-
-  it('rejects missing, private or archived alumni repositories before mutations', () => {
-    for (const definition of [
-      '{}',
-      'visibility: private',
-      'visibility: public\n    archived: true'
-    ]) {
-      const config = new Config(
-        `members:\n  member: [alice]\nrepositories:\n  alumni:\n    ${definition}\n`
-      )
-      assert.throws(
-        () => validateAlumniRepository(config, 'alumni'),
-        /public, non-archived/
-      )
-      assert.throws(() => validateAlumniRepository(config, 'missing'))
-    }
   })
 
   it('requires explicit review of incomplete evidence and reports archived uncertainty', () => {
@@ -174,7 +137,6 @@ describe('update members with review', () => {
       'LIMIT',
       'IGNORE',
       'ONLY',
-      'ALUMNI_REPOSITORY',
       'REVIEWED_USERS',
       'PUBLIC_REPO_ACCESS',
       'ORGANIZATION_MEMBERSHIP'
@@ -296,8 +258,8 @@ repositories:
     assert.deepEqual(selected, ['carol'])
   })
 
-  it('removes every non-archived grant of approved outside collaborators except their alumni grant, with the workflow defaults', async () => {
-    // erin is a converted former member: her only grant is on alumni.
+  it('removes every non-archived grant of approved outside collaborators, with the workflow defaults', async () => {
+    // A repository named alumni gets no special treatment.
     const config = new Config(`
 members:
   member:
@@ -332,10 +294,7 @@ repositories:
           listInvitations: async () => [],
           client: {
             repos: {
-              listForOrg: 'inventory',
-              get: async () => ({
-                data: {private: false, archived: false, visibility: 'public'}
-              })
+              listForOrg: 'inventory'
             },
             pulls: {},
             issues: {},
@@ -349,11 +308,10 @@ repositories:
     const env = {
       SUBJECTS: 'outside-collaborators',
       CUTOFF_DATE: '2026-09-01',
-      REVIEWED_USERS: 'carol',
+      REVIEWED_USERS: 'carol, erin',
       // Workflow defaults, which outside collaborators do not use.
       PUBLIC_REPO_ACCESS: 'retain',
-      ORGANIZATION_MEMBERSHIP: 'keep',
-      ALUMNI_REPOSITORY: 'alumni'
+      ORGANIZATION_MEMBERSHIP: 'keep'
     }
     const original = Object.fromEntries(
       Object.keys(env).map(key => [key, process.env[key]])
@@ -370,13 +328,12 @@ repositories:
             grant => `${grant.repository}:${grant.username}:${grant.permission}`
           )
           .sort(),
-        ['alumni:carol:push', 'alumni:erin:pull', 'private-repo:alice:push']
+        ['private-repo:alice:push']
       )
       assert.equal(config.getResources(Member).length, 1)
       const report = JSON.parse(readFileSync('MEMBER_ACTIVITY.json', 'utf8'))
       assert.equal(report.subjects, 'outside-collaborators')
-      assert.deepEqual(report.candidates, ['carol'])
-      assert.equal(report.alumniRepository, 'alumni')
+      assert.deepEqual(report.candidates, ['carol', 'erin'])
       assert.doesNotMatch(
         readFileSync('MEMBER_UPDATE_REPORT.md', 'utf8'),
         /convert/
