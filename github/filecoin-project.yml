@@ -18,7 +18,6 @@ members:
     # 1. Has been leading the effort to improve the operational posture of the filecoin-project org
     # 2. Is experienced administering other similar orgs (e.g., ipfs)
     # 3. Is an independent contractor
-    - AvioxArcade
     - beck-8
     - BigLep
     # Why @filecoinfoundation-inf?
@@ -53,168 +52,61 @@ members:
     # 3. relotnek is charged with responsibility over security incident and event management and incident response
     - relotnek
   member:
-    - aakoshh
-    - aarshkshah1992
-    - adlrocha
     - akaladarshi
     - alanshaw
-    - alexandrumatei36
-    - Alexey-N-Chernyshov
-    - AmeanAsad
-    - androowoo
-    - andyschwab
     - anorth
-    - arajasek
-    - arden-sead
-    - art-gor
-    - aschmahmann
-    - ashwanth-eth
-    - autonome
-    - aysmed
     - bajtos
-    - birdychang
-    - BlocksOnAChain
-    - bradholden
-    - brendalee
-    - BulatSaif
     - cbrocoum
-    - Cre-eD
-    - cryptoAtwill
-    - cryptonemo
     - dannyob
-    - davidad
-    - davidd8
     - davidgasquez
-    - dchoi27
-    - DiegoRBaquero
-    - dkkapur
-    - dnkolegov
-    - DrPeterVanNostrand
-    - ec2
-    - EclesioMeloJunior
-    - elijaharita
-    - emilymvaughan
+    - dennis-tra
     - eshon
-    - expede
     - Fatman13
-    - FF-FOIT
-    - figureouter
-    - filecoin-ci
     - filecoin-crate-owner
     - filipagr
     - FilOzzy
-    - fridrik01
     - frrist
-    - gammazero
-    - geomatrick
-    - george-haddad
-    - GlacierWalrus
-    - guanzo
-    - guy-goren
-    - hammertoe
-    - hanabi1224
     - hannahhoward
     - hugomrdias
-    - hunjixin
-    - ianconsolata
-    - igor-egorov
     - irenegia
-    - iscxyz
-    - JadTermsani
     - jbenet
-    - jimpick
     - jnthnvctr
-    - joaosa
-    - jochasinga
-    - joemocode-business
     - jsoares
-    - juliangruber
-    - kalambet
-    - kevzak
-    - kkarrancsu
     - Kubuxu
-    - lanzafame
-    - LaurenSpiegel
-    - laurentsenta
     - LesnyRumcajs
     - LexLuthr
     - LinZexiao
-    - lksbrssr
-    - Lord-Bach
     - lucaniz
-    - maciejwitowski
-    - macro-ss
     - marco-storswift
     - marek-foss-neti
-    - Markuu-s
-    - masih
-    - masterjedy
-    - matejpavlovic
-    - MF416
-    - Mingela
-    - mishmosh
     - momack2
-    - monicaortel
-    - nicola
     - nijoe1
-    - ninitrava
-    - nonsense
-    - ns4plabs
-    - olizilla
-    - ortyomka
     - OzzyHelper
-    - parthpathakweb3
     - parthshah1
-    - pk-controller
-    - pk13-PLF
-    - protocol-labs
-    - protocolin
     - pyropy
-    - raghavrmadya
-    - raulk
-    - realChainLife
     - Reiers
     - ribasushi
     - rjan90
     - rk-rishikesh
     - rvagg
-    - SeedingTrees
-    - sergkaprovich
     - SgtPooki
     - silent-cipher
-    - smooth-operator
     - snadrus
     - snail8501
-    - snissn
-    - Stebalien
-    - Stefaan-V
     - steven004
     - strahe
-    - sudo-shashank
     - tediou5
     - Terryhung
-    - TheDivic
     - TippyFlitsUK
-    - TorfinnOlsen
     - trruckerfling
-    - turuslan
-    - vesahc
     - virajbhartiya
     - vmx
-    - vnessasgrt
-    - vukolic
-    - vvkio
     - web3-bot
-    - whyrusleeping
     - willscott
     - wjmelements
-    - xBalbinus
-    - xmcai2016
-    - XORS-eng
     - yiannisbot
     - ZenGround0
     - zixuanzh
-    - zuiris
 repositories:
   actors-private:
     advanced_security: false
@@ -319,266 +211,163 @@ repositories:
     archived: false
     collaborators:
       pull:
-        - 0xleastwood
-        - 1475notary
+        - 1475Notary
         - 1ane-1
         - 4l8ee
-        - aagdere
-        - aaitor
         - aakoshh
         - aarshkshah1992
-        - abelsoares
-        - achalvs
         - adlrocha
         - aetorresdev
-        - aleksatoljic
-        - alexandrricov
+        - aleksaToljic
         - alexandrumatei36
-        - alexey-n-chernyshov
-        - alexmcon
-        - alexxnica
+        - Alexey-N-Chernyshov
+        - AlexxNica
         - alexytsu
-        - ameanasad
-        - aminejvm
-        - andr11111
-        - andreirykov
-        - andrejrakic
+        - AmeanAsad
+        - Aminejvm
         - androowoo
         - andyschwab
-        - angelo-gh3990
         - angelopez10
-        - anjor
         - arajasek
         - arden-sead
         - aronchick
         - art-gor
         - aschmahmann
         - ashwanth-eth
-        - assaf-anchor
         - autonome
-        - avioxarcade
+        - AvioxArcade
         - aysmed
-        - bajohns
-        - barbaraperic
         - birdychang
-        - blockmakeronline
-        - blocksonachain
-        - bmcnabb25
-        - bobdubois
-        - bokimilinkovic
+        - BlockMakeronline
+        - BlocksOnAChain
         - bradholden
         - brdji
         - brendalee
-        - bulatsaif
+        - BulatSaif
         - carlosdimatteo
-        - charlymartin
-        - claudiorodr
         - clriesco
-        - cre-ed
-        - cryptoatwill
+        - Cre-eD
+        - cryptoAtwill
         - cryptonemo
-        - cryptowhizzard
-        - d3as8a
-        - darnellwashington
         - davidad
         - davidd8
         - daviddias
         - dchoi27
-        - destore2023
-        - diegorbaquero
+        - DiegoRBaquero
         - dkkapur
         - dnkolegov
-        - drpetervannostrand
-        - dwhjames
-        - dzmbs
+        - DrPeterVanNostrand
         - ec2
-        - eclesiomelojunior
-        - elestrias
+        - EclesioMeloJunior
         - elijaharita
-        - emilymariahh
         - emilymvaughan
         - expede
         - fabriziogianni7
-        - fenbushi-filecoin
-        - ff-foit
+        - FF-FOIT
         - figureouter
-        - fireflyhz
-        - flyworker
         - fridrik01
         - frm
-        - galen-mcandrew
         - gammazero
-        - garygjg
+        - GaryGJG
         - geomatrick
         - george-haddad
-        - glacierwalrus
-        - gnattishness
-        - gndclouds
+        - GlacierWalrus
         - guanzo
         - guy-goren
         - hammertoe
         - hanabi1224
         - haochizzle
-        - harisbutt
-        - harrm
+        - Harrm
         - hunjixin
-        - ialberquilla
         - ianconsolata
         - igor-egorov
-        - ireneyoung
-        - isabellabcj
+        - Isabellabcj
         - iscxyz
-        - jacarte
-        - jadtermsani
-        - jamerduhgamer
+        - JadTermsani
         - jbesraa
         - jimpick
         - joannaong
         - joaosa
         - jochasinga
-        - joekingss
         - joemocode-business
-        - johannes-jp
-        - jordattebayo
-        - josepablofm78
         - joshua-ne
-        - joss-hua
         - juliangruber
-        - justanothersynth
-        - kacperzuk-neti
         - kalambet
-        - katarinaketi
-        - kernelogic
-        - kevin-ff-usa
         - kevzak
         - kirk-baird
         - kkarrancsu
-        - kokal33
-        - ksaynice
-        - lanebloxico
         - lanzafame
-        - laurenspiegel
+        - LaurenSpiegel
         - laurentsenta
         - liyunzhi-666
         - lksbrssr
-        - llifezou
-        - lord-bach
+        - Lord-Bach
         - lordshashank
-        - luckyparadise
         - maciejwitowski
         - macro-ss
-        - maksmore
-        - markusbkoch
-        - markuu-s
-        - martinalong
-        - masaakinawatani
+        - Markuu-s
+        - MasaakiNawatani
         - masih
         - masterjedy
         - matejpavlovic
-        - matrixstorage
-        - maxvint
-        - megtei
-        - mf416
-        - milos1731
-        - milosmarkoni
-        - mingela
+        - MatrixStorage
+        - MF416
+        - Mingela
         - mishmosh
         - monicaortel
-        - mpal0208
-        - mrjavazhao
-        - mstojanovicbloxico
-        - mzargham
-        - natolichris
-        - ndrewmin
-        - neogeweb3
-        - nestorolivaresh
-        - newmai
+        - NatoliChris
         - nicola
-        - nicole-code
         - ninitrava
-        - niwandao
         - nonsense
         - ns4plabs
-        - ognots
         - olizilla
-        - onkar-san
+        - Onkar-san
         - ortyomka
-        - orvn
         - panges2
-        - pap1ll0n
-        - parkan
         - parthpathakweb3
-        - peterlouis
         - philippbanhardt
-        - pingwindyktator
         - pk-controller
-        - pk13-plf
-        - pluskitofficial
+        - pk13-PLF
+        - PluskitOfficial
         - protocolin
-        - quietliu01
         - raghavrmadya
         - raulk
         - ravish1729
         - rayshitou
-        - realchainlife
-        - redransil
-        - richardherold
-        - s0nik42
+        - realChainLife
+        - RichardHerold
         - schreck23
-        - schwartz10
-        - scotthconner
-        - seedingtrees
+        - SeedingTrees
         - sergkaprovich
-        - shuaozhang
         - simonatsn
         - smooth-operator
         - snissn
-        - splumms
-        - ssallam
-        - stebalien
-        - stefaan-v
+        - Stebalien
+        - Stefaan-V
         - sudo-shashank
-        - sunnyiscoming
-        - suzannaaltman
         - svvimming
-        - tanisha-fil
-        - tarafanlin
-        - tchataigner
-        - thedivic
-        - tiago258
+        - TheDivic
         - tikagan
-        - timwilliams00
-        - tjsmck
         - tmellan
-        - tom-originstorage
-        - torfinnolsen
-        - tubergen
+        - Tom-OriginStorage
+        - TorfinnOlsen
         - turuslan
-        - uonai
         - vesahc
-        - vikstrous2
         - vkalghatgi
         - vnessasgrt
-        - vojimirovich
-        - vonum
         - vukolic
         - vvkio
-        - wer1st
         - wertikalk
-        - whiteflamingo
         - whyrusleeping
-        - xbalbinus
+        - xBalbinus
         - xinaxu
         - xmcai2016
-        - xnmatrixsv
-        - xors-eng
-        - y-ang2010
-        - yanlozovskyi
+        - XORS-eng
         - zamith
         - zedt3ster
-        - zepedroresende
+        - ZePedroResende
         - zl03jsj
-        - zorlin
+        - Zorlin
         - zuiris
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -844,6 +633,22 @@ repositories:
         - fvm-core-devs
         - lotus-contributors
         - Venus
+    visibility: public
+    web_commit_signoff_required: false
+  buzz-vault:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    collaborators:
+      admin:
+        - SgtPooki
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
     visibility: public
     web_commit_signoff_required: false
   c-bls-sigs:
@@ -1492,6 +1297,7 @@ repositories:
         - bobbyslife
         - gayatrigt
         - matthendrian
+        - mfbgsz
         - TippyFlitsUK
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -2996,6 +2802,19 @@ repositories:
     archived: true
   motivation:
     archived: true
+  multiple-go-modules:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   near-blake2:
     archived: true
   network-evolution:
@@ -3018,6 +2837,7 @@ repositories:
         - irenegia
         - JAG-UK
         - jnthnvctr
+        - svilenkov
         - ZenGround0
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3786,6 +3606,19 @@ repositories:
         - stack-leads
     visibility: private
     web_commit_signoff_required: false
+  stale:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   starling:
     advanced_security: false
     allow_update_branch: false
@@ -3866,6 +3699,19 @@ repositories:
     collaborators:
       push:
         - web3-bot
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
+  validate-yaml-schema:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3995,6 +3841,19 @@ repositories:
     archived: true
   why-market-sim:
     archived: true
+  workflow-run-context:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   zexe:
     archived: true
 teams:
