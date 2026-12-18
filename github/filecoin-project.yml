@@ -18,7 +18,6 @@ members:
     # 1. Has been leading the effort to improve the operational posture of the filecoin-project org
     # 2. Is experienced administering other similar orgs (e.g., ipfs)
     # 3. Is an independent contractor
-    - AvioxArcade
     - beck-8
     - BigLep
     # Why @filecoinfoundation-inf?
@@ -53,168 +52,61 @@ members:
     # 3. relotnek is charged with responsibility over security incident and event management and incident response
     - relotnek
   member:
-    - aakoshh
-    - aarshkshah1992
-    - adlrocha
     - akaladarshi
     - alanshaw
-    - alexandrumatei36
-    - Alexey-N-Chernyshov
-    - AmeanAsad
-    - androowoo
-    - andyschwab
     - anorth
-    - arajasek
-    - arden-sead
-    - art-gor
-    - aschmahmann
-    - ashwanth-eth
-    - autonome
-    - aysmed
     - bajtos
-    - birdychang
-    - BlocksOnAChain
-    - bradholden
-    - brendalee
-    - BulatSaif
     - cbrocoum
-    - Cre-eD
-    - cryptoAtwill
-    - cryptonemo
     - dannyob
-    - davidad
-    - davidd8
     - davidgasquez
-    - dchoi27
-    - DiegoRBaquero
-    - dkkapur
-    - dnkolegov
-    - DrPeterVanNostrand
-    - ec2
-    - EclesioMeloJunior
-    - elijaharita
-    - emilymvaughan
+    - dennis-tra
     - eshon
-    - expede
     - Fatman13
-    - FF-FOIT
-    - figureouter
-    - filecoin-ci
     - filecoin-crate-owner
     - filipagr
     - FilOzzy
-    - fridrik01
     - frrist
-    - gammazero
-    - geomatrick
-    - george-haddad
-    - GlacierWalrus
-    - guanzo
-    - guy-goren
-    - hammertoe
-    - hanabi1224
     - hannahhoward
     - hugomrdias
-    - hunjixin
-    - ianconsolata
-    - igor-egorov
     - irenegia
-    - iscxyz
-    - JadTermsani
     - jbenet
-    - jimpick
     - jnthnvctr
-    - joaosa
-    - jochasinga
-    - joemocode-business
     - jsoares
-    - juliangruber
-    - kalambet
-    - kevzak
-    - kkarrancsu
     - Kubuxu
-    - lanzafame
-    - LaurenSpiegel
-    - laurentsenta
     - LesnyRumcajs
     - LexLuthr
     - LinZexiao
-    - lksbrssr
-    - Lord-Bach
     - lucaniz
-    - maciejwitowski
-    - macro-ss
     - marco-storswift
     - marek-foss-neti
-    - Markuu-s
-    - masih
-    - masterjedy
-    - matejpavlovic
-    - MF416
-    - Mingela
-    - mishmosh
     - momack2
-    - monicaortel
-    - nicola
     - nijoe1
-    - ninitrava
-    - nonsense
-    - ns4plabs
-    - olizilla
-    - ortyomka
     - OzzyHelper
-    - parthpathakweb3
     - parthshah1
-    - pk-controller
-    - pk13-PLF
-    - protocol-labs
-    - protocolin
     - pyropy
-    - raghavrmadya
-    - raulk
-    - realChainLife
     - Reiers
     - ribasushi
     - rjan90
     - rk-rishikesh
     - rvagg
-    - SeedingTrees
-    - sergkaprovich
     - SgtPooki
     - silent-cipher
-    - smooth-operator
     - snadrus
     - snail8501
-    - snissn
-    - Stebalien
-    - Stefaan-V
     - steven004
     - strahe
-    - sudo-shashank
     - tediou5
     - Terryhung
-    - TheDivic
     - TippyFlitsUK
-    - TorfinnOlsen
     - trruckerfling
-    - turuslan
-    - vesahc
     - virajbhartiya
     - vmx
-    - vnessasgrt
-    - vukolic
-    - vvkio
     - web3-bot
-    - whyrusleeping
     - willscott
     - wjmelements
-    - xBalbinus
-    - xmcai2016
-    - XORS-eng
     - yiannisbot
     - ZenGround0
     - zixuanzh
-    - zuiris
 repositories:
   actors-private:
     advanced_security: false
@@ -236,9 +128,6 @@ repositories:
     advanced_security: false
     allow_update_branch: true
     archived: false
-    collaborators:
-      push:
-        - alexytsu
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -283,11 +172,8 @@ repositories:
         - Amin-Foundation
         - decentramike
         - JAG-UK
-        - Kevin-FF-USA
         - martapiekarska
         - willscott
-      push:
-        - filecoin-watchdog
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -306,11 +192,9 @@ repositories:
         - Amin-Foundation
         - decentramike
         - JAG-UK
-        - Kevin-FF-USA
         - martapiekarska
         - willscott
       push:
-        - CharlyMartin
         - Filip-L
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -325,6 +209,166 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
+    collaborators:
+      pull:
+        - 1475Notary
+        - 1ane-1
+        - 4l8ee
+        - aakoshh
+        - aarshkshah1992
+        - adlrocha
+        - aetorresdev
+        - aleksaToljic
+        - alexandrumatei36
+        - Alexey-N-Chernyshov
+        - AlexxNica
+        - alexytsu
+        - AmeanAsad
+        - Aminejvm
+        - androowoo
+        - andyschwab
+        - angelopez10
+        - arajasek
+        - arden-sead
+        - aronchick
+        - art-gor
+        - aschmahmann
+        - ashwanth-eth
+        - autonome
+        - AvioxArcade
+        - aysmed
+        - birdychang
+        - BlockMakeronline
+        - BlocksOnAChain
+        - bradholden
+        - brdji
+        - brendalee
+        - BulatSaif
+        - carlosdimatteo
+        - clriesco
+        - Cre-eD
+        - cryptoAtwill
+        - cryptonemo
+        - davidad
+        - davidd8
+        - daviddias
+        - dchoi27
+        - DiegoRBaquero
+        - dkkapur
+        - dnkolegov
+        - DrPeterVanNostrand
+        - ec2
+        - EclesioMeloJunior
+        - elijaharita
+        - emilymvaughan
+        - expede
+        - fabriziogianni7
+        - FF-FOIT
+        - figureouter
+        - fridrik01
+        - frm
+        - gammazero
+        - GaryGJG
+        - geomatrick
+        - george-haddad
+        - GlacierWalrus
+        - guanzo
+        - guy-goren
+        - hammertoe
+        - hanabi1224
+        - haochizzle
+        - Harrm
+        - hunjixin
+        - ianconsolata
+        - igor-egorov
+        - Isabellabcj
+        - iscxyz
+        - JadTermsani
+        - jbesraa
+        - jimpick
+        - joannaong
+        - joaosa
+        - jochasinga
+        - joemocode-business
+        - joshua-ne
+        - juliangruber
+        - kalambet
+        - kevzak
+        - kirk-baird
+        - kkarrancsu
+        - lanzafame
+        - LaurenSpiegel
+        - laurentsenta
+        - liyunzhi-666
+        - lksbrssr
+        - Lord-Bach
+        - lordshashank
+        - maciejwitowski
+        - macro-ss
+        - Markuu-s
+        - MasaakiNawatani
+        - masih
+        - masterjedy
+        - matejpavlovic
+        - MatrixStorage
+        - MF416
+        - Mingela
+        - mishmosh
+        - monicaortel
+        - NatoliChris
+        - nicola
+        - ninitrava
+        - nonsense
+        - ns4plabs
+        - olizilla
+        - Onkar-san
+        - ortyomka
+        - panges2
+        - parthpathakweb3
+        - philippbanhardt
+        - pk-controller
+        - pk13-PLF
+        - PluskitOfficial
+        - protocolin
+        - raghavrmadya
+        - raulk
+        - ravish1729
+        - rayshitou
+        - realChainLife
+        - RichardHerold
+        - schreck23
+        - SeedingTrees
+        - sergkaprovich
+        - simonatsn
+        - smooth-operator
+        - snissn
+        - Stebalien
+        - Stefaan-V
+        - sudo-shashank
+        - svvimming
+        - TheDivic
+        - tikagan
+        - tmellan
+        - Tom-OriginStorage
+        - TorfinnOlsen
+        - turuslan
+        - vesahc
+        - vkalghatgi
+        - vnessasgrt
+        - vukolic
+        - vvkio
+        - wertikalk
+        - whyrusleeping
+        - xBalbinus
+        - xinaxu
+        - xmcai2016
+        - XORS-eng
+        - zamith
+        - zedt3ster
+        - ZePedroResende
+        - zl03jsj
+        - Zorlin
+        - zuiris
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -591,6 +635,22 @@ repositories:
         - Venus
     visibility: public
     web_commit_signoff_required: false
+  buzz-vault:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    collaborators:
+      admin:
+        - SgtPooki
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   c-bls-sigs:
     archived: true
   cache-action:
@@ -623,13 +683,9 @@ repositories:
         - jbenet
         - jennijuju
         - mur-me
-        - protocolin
-      pull:
-        - arajasek
-        - pk-controller
-        - YanLozovskyi
       push:
-        - maksmore
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether openworklabbot is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
         - openworklabbot
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -653,25 +709,12 @@ repositories:
         - jennijuju
         - momack2
         - rjan90
-        - Tanisha-fil
       maintain:
         - dannyob
         - eshon
         - ThatGuyLLC
         - trruckerfling
-      push:
-        - arajasek
-        - dkkapur
-        - Onkar-san
-        - vnessasgrt
-        # Onkar-san's permissions are temporary to enable self-service moderation of https://github.com/filecoin-project/community/discussions/744 
-        # They need write permissions per https://docs.github.com/en/communities/moderating-comments-and-conversations/managing-disruptive-comments 
-        # This can be removed 2025-12-01 (1st December, 2025).
 
-      triage:
-        - ec2
-        - haochizzle
-        - timguo-ipfs
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -704,7 +747,6 @@ repositories:
         - decentramike
         - rjan90
       push:
-        - Tanisha-fil
         - ThatGuyLLC
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -803,14 +845,7 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - nonsense
-        - raulk
         - willscott
-      maintain:
-        - arajasek
-        - davidd8
-        - dkkapur
-        - gammazero
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -849,18 +884,9 @@ repositories:
     collaborators:
       admin:
         - Amin-Foundation
-        - BlocksOnAChain
         - decentramike
-        - FF-FOIT
-        - realChainLife
       maintain:
         - eshon
-        - figureouter
-        - philippbanhardt
-      push:
-        - arajasek
-        - pap1ll0n
-        - SeedingTrees
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -960,11 +986,6 @@ repositories:
     advanced_security: false
     allow_update_branch: true
     archived: false
-    collaborators:
-      admin:
-        - hammertoe
-      push:
-        - arajasek
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1007,7 +1028,6 @@ repositories:
     archived: false
     collaborators:
       push:
-        - arajasek
         - web3-bot
         - willscott
     has_discussions: false
@@ -1033,7 +1053,6 @@ repositories:
     collaborators:
       admin:
         - rk-rishikesh
-        - snissn
         - trruckerfling
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1099,9 +1118,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -1151,20 +1167,13 @@ repositories:
         - jennijuju
       maintain:
         - eshon
-        - lanzafame
         - rjan90
         - TippyFlitsUK
         - trruckerfling
       push:
-        - andyschwab
-        - Angelo-gh3990
-        - barbaraperic
-        - bobdubois
         - dannyob
         - gayatrigt
-        - hammertoe
         - hugomrdias
-        - ianconsolata
         - laurenmxv
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -1187,7 +1196,6 @@ repositories:
     collaborators:
       admin:
         - eshon
-        - smooth-operator
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1203,10 +1211,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - arajasek
-        - ognots
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1266,9 +1270,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - hammertoe
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1296,7 +1297,7 @@ repositories:
         - bobbyslife
         - gayatrigt
         - matthendrian
-        - mpal0208
+        - mfbgsz
         - TippyFlitsUK
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1379,14 +1380,12 @@ repositories:
       maintain:
         - rjan90
       push:
-        - aschmahmann
         - BravoNatalie
         - davidgasquez
         - FilOzzy
         - hugomrdias
         - JAG-UK
         - silent-cipher
-        - snissn
         - strahe
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1414,10 +1413,7 @@ repositories:
     allow_update_branch: true
     archived: false
     collaborators:
-      admin:
-        - dkkapur
       maintain:
-        - AlexxNica
         - willscott
     files:
       .github/dependabot.yml:
@@ -1474,20 +1470,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - BlocksOnAChain
-        - scotthconner
-      push:
-        - 4l8ee
-        - andrejrakic
-        - arajasek
-        - dzmbs
-        - milos1731
-        - snissn
-        - vesahc
-        - vonum
-        - wertikalk
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1523,12 +1505,6 @@ repositories:
     collaborators:
       admin:
         - filecoinfoundation-inf
-        - ianconsolata
-      maintain:
-        - andyschwab
-      pull:
-        - arajasek
-        - Isabellabcj
       push:
         - filipagr
         - momack2
@@ -1600,19 +1576,11 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
-        - dkkapur
-        - kacperzuk-neti
         - lukasz-wal
-        - panges2
         - willscott
       push:
         - CodeWarriorr
         - Filip-L
-        - justanothersynth
-        - orvn
-        - pingwindyktator
         - tmaciej-neti
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1629,15 +1597,10 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
-        - dkkapur
-        - kacperzuk-neti
         - lukasz-wal
         - willscott
       push:
         - Filip-L
-        - pingwindyktator
         - tmaciej-neti
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -1654,11 +1617,7 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
-        - dkkapur
         - Filip-L
-        - kacperzuk-neti
         - lukasz-wal
         - willscott
     has_discussions: false
@@ -1676,17 +1635,7 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - AlexMCon
-        - clriesco
-        - dkkapur
-        - jbesraa
-        - justanothersynth
-        - kokal33
-        - orvn
-        - panges2
         - willscott
-      push:
-        - data-programs
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1706,8 +1655,6 @@ repositories:
       admin:
         - eshon
         - hugomrdias
-        - ianconsolata
-        - maciejwitowski
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1730,7 +1677,6 @@ repositories:
         - SgtPooki
         - ThatGuyLLC
       triage:
-        - filecoin-governance
         - FilOzzy
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -1784,22 +1730,12 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - BlocksOnAChain
-        - lksbrssr
         - trruckerfling
       maintain:
-        - arajasek
         - eshon
-        - snissn
-      pull:
-        - WhiteFlamingo
       push:
-        - ianconsolata
         - jsoares
-        - LaurenSpiegel
         - rk-rishikesh
-        - xBalbinus
-        - XORS-eng
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1838,9 +1774,6 @@ repositories:
     advanced_security: false
     allow_update_branch: true
     archived: false
-    collaborators:
-      admin:
-        - raulk
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1861,10 +1794,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - arajasek
-        - ec2
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -1918,10 +1847,7 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      admin:
-        - raulk
       push:
-        - arajasek
         - eshon
         - momack2
     files:
@@ -2110,9 +2036,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - Schwartz10
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2514,20 +2437,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - justanothersynth
-        - orvn
-        - svvimming
-      maintain:
-        - splumms
-      push:
-        - D3AS8A
-        - joannaong
-        - nicole-code
-        - redransil
-      triage:
-        - emilymariahh
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2552,12 +2461,6 @@ repositories:
     advanced_security: false
     allow_update_branch: true
     archived: false
-    collaborators:
-      admin:
-        - GlacierWalrus
-        - ognots
-      push:
-        - aetorresdev
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2576,9 +2479,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - laurentsenta
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2616,8 +2516,6 @@ repositories:
     collaborators:
       admin:
         - hannahhoward
-      maintain:
-        - parkan
       push:
         - web3-bot
     files:
@@ -2668,7 +2566,8 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - LaurenSpiegel
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether starboard-devops is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
         - starboard-devops
         - Terryhung
     files:
@@ -2723,8 +2622,6 @@ repositories:
         - snadrus
         - TippyFlitsUK
       push:
-        - arajasek
-        - laurentsenta
         - Reiers
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -2748,17 +2645,12 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - arajasek
         - beck-8
-        - ognots
       maintain:
         - LexLuthr
-      pull:
-        - turinglabsorg
       push:
         - irenegia
         - ribasushi
-        - scotthconner
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2910,6 +2802,19 @@ repositories:
     archived: true
   motivation:
     archived: true
+  multiple-go-modules:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   near-blake2:
     archived: true
   network-evolution:
@@ -2932,6 +2837,7 @@ repositories:
         - irenegia
         - JAG-UK
         - jnthnvctr
+        - svilenkov
         - ZenGround0
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -2952,15 +2858,7 @@ repositories:
       admin:
         - Amin-Foundation
         - decentramike
-        - dkkapur
-        - fabriziogianni7
-        - ialberquilla
         - jnthnvctr
-        - Kevin-FF-USA
-      maintain:
-        - Lord-Bach
-      push:
-        - xmcai2016
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -2977,11 +2875,6 @@ repositories:
     collaborators:
       admin:
         - dannyob
-        - ianconsolata
-        - joekingss
-        - macro-ss
-      maintain:
-        - QuietLiu01
       pull:
         - filipagr
     has_discussions: false
@@ -3006,7 +2899,6 @@ repositories:
     collaborators:
       admin:
         - dannyob
-        - ianconsolata
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3028,8 +2920,6 @@ repositories:
         - BigLep
         - dannyob
         - filecoinfoundation-inf
-        - ianconsolata
-        - RichardHerold
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3141,10 +3031,7 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - arajasek
         - Kubuxu
-      push:
-        - Jacarte
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3217,8 +3104,6 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      admin:
-        - nicola
       push:
         - irenegia
         - lucaniz
@@ -3460,9 +3345,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      maintain:
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -3488,9 +3370,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      admin:
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -3517,10 +3396,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - arajasek
-        - ognots
     files:
       .github/dependabot.yml:
         content: .github/dependabot.yml
@@ -3548,12 +3423,11 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - daviddias
+        # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether starboard-devops is still needed.
+        # Check again in the next inactive-access review (github-mgmt#169).
         - starboard-devops
       pull:
         - momack2
-        - nicola
-        - olizilla
         - zixuanzh
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3577,12 +3451,9 @@ repositories:
     allow_update_branch: false
     archived: false
     collaborators:
-      maintain:
-        - geomatrick
       push:
         - bajtos
         - davidgasquez
-        - juliangruber
     has_discussions: true
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3602,7 +3473,6 @@ repositories:
       admin:
         - relotnek
       maintain:
-        - ianconsolata
         - parthshah1
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -3692,16 +3562,7 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - arajasek
-        - ianconsolata
-        - olizilla
         - yiannisbot
-      maintain:
-        - barbaraperic
-        - lanzafame
-        - nonsense
-      push:
-        - ognots
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3744,6 +3605,19 @@ repositories:
       pull:
         - stack-leads
     visibility: private
+    web_commit_signoff_required: false
+  stale:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
     web_commit_signoff_required: false
   starling:
     advanced_security: false
@@ -3834,6 +3708,19 @@ repositories:
     squash_merge_commit_title: COMMIT_OR_PR_TITLE
     visibility: public
     web_commit_signoff_required: false
+  validate-yaml-schema:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   venus-common-types:
     archived: true
   venus-docs:
@@ -3842,16 +3729,12 @@ repositories:
     archived: false
     collaborators:
       admin:
-        - arajasek
         - elvin-du
         - eshon
-        - hunjixin
         - jennijuju
-        - mishmosh
         - steven004
       maintain:
         - "0x5459"
-        - Joss-Hua
         - LinZexiao
         - simlecode
     has_discussions: false
@@ -3879,8 +3762,6 @@ repositories:
       maintain:
         - "0x5459"
         - LinZexiao
-      pull:
-        - arajasek
       push:
         - tediou5
     has_discussions: false
@@ -3903,13 +3784,9 @@ repositories:
       admin:
         - elvin-du
         - LinZexiao
-      maintain:
-        - arajasek
-        - y-ang2010
       pull:
         - simlecode
       push:
-        - ognots
         - StefanGajic
     has_discussions: true
     merge_commit_message: PR_TITLE
@@ -3934,9 +3811,6 @@ repositories:
     advanced_security: false
     allow_update_branch: false
     archived: false
-    collaborators:
-      push:
-        - Jacarte
     has_discussions: false
     merge_commit_message: PR_TITLE
     merge_commit_title: MERGE_MESSAGE
@@ -3967,6 +3841,19 @@ repositories:
     archived: true
   why-market-sim:
     archived: true
+  workflow-run-context:
+    advanced_security: false
+    allow_update_branch: false
+    archived: false
+    has_discussions: false
+    merge_commit_message: PR_TITLE
+    merge_commit_title: MERGE_MESSAGE
+    secret_scanning_push_protection: true
+    secret_scanning: true
+    squash_merge_commit_message: COMMIT_MESSAGES
+    squash_merge_commit_title: COMMIT_OR_PR_TITLE
+    visibility: public
+    web_commit_signoff_required: false
   zexe:
     archived: true
 teams:
@@ -3974,13 +3861,8 @@ teams:
     create_default_maintainer: false
     members:
       member:
-        - arajasek
-        - ec2
-        - kkarrancsu
-        - macro-ss
         - marco-storswift
         - marek-foss-neti
-        - Stebalien
   actors-maintainers:
     create_default_maintainer: false
     members:
@@ -3996,9 +3878,6 @@ teams:
     create_default_maintainer: false
     members:
       member:
-        - hammertoe
-        - lksbrssr
-        - mishmosh
         - trruckerfling
   bedrock-go:
     create_default_maintainer: false
@@ -4006,13 +3885,8 @@ teams:
       maintainer:
         - willscott
       member:
-        - aarshkshah1992
-        - davidd8
-        - elijaharita
-        - gammazero
         - hannahhoward
         - LexLuthr
-        - nonsense
   boost-maintainers:
     create_default_maintainer: false
     members:
@@ -4027,18 +3901,10 @@ teams:
     members:
       maintainer:
         - mastrwayne-admin
-      member:
-        - monicaortel
   ci:
     create_default_maintainer: false
-    members:
-      member:
-        - filecoin-ci
   collab-ff-seo-ux:
     create_default_maintainer: false
-    members:
-      member:
-        - ianconsolata
   collab-ipfs-force:
     create_default_maintainer: false
     members:
@@ -4053,46 +3919,21 @@ teams:
     create_default_maintainer: false
     members:
       maintainer:
-        - adlrocha
         - jsoares
-        - vukolic
-      member:
-        - aakoshh
-        - cryptoAtwill
-        - dnkolegov
-        - guy-goren
-        - matejpavlovic
   cpp-filecoin-team:
     create_default_maintainer: false
-    members:
-      member:
-        - Alexey-N-Chernyshov
-        - art-gor
-        - BulatSaif
-        - Cre-eD
-        - igor-egorov
-        - masterjedy
-        - Mingela
-        - ortyomka
-        - sergkaprovich
-        - turuslan
-        - zuiris
   cryptoeconomics:
     create_default_maintainer: false
     members:
       maintainer:
-        - protocolin
         - zixuanzh
       member:
         - jbenet
-        - nicola
   cswg:
     create_default_maintainer: false
     members:
       maintainer:
         - dannyob
-      member:
-        - ianconsolata
   Curio:
     create_default_maintainer: false
     members:
@@ -4104,15 +3945,12 @@ teams:
   Data Programs:
     create_default_maintainer: false
     members:
-      maintainer:
-        - dkkapur
       member:
         - ribasushi
   data:
     create_default_maintainer: false
     members:
       member:
-        - birdychang
         - Terryhung
   dev-misc:
     create_default_maintainer: false
@@ -4125,7 +3963,6 @@ teams:
         - jbenet
         - jnthnvctr
         - Kubuxu
-        - whyrusleeping
         - ZenGround0
         - zixuanzh
   docs-admins:
@@ -4134,14 +3971,12 @@ teams:
     create_default_maintainer: false
     members:
       member:
-        - ianconsolata
         - momack2
   ff-design:
     create_default_maintainer: false
     members:
       maintainer:
         - filecoinfoundation-inf
-        - ianconsolata
       member:
         - filipagr
   ff-eng:
@@ -4149,15 +3984,12 @@ teams:
     members:
       maintainer:
         - filecoinfoundation-inf
-        - ianconsolata
         - relotnek
       member:
         - alanshaw
         - bajtos
         - frrist
         - hannahhoward
-        - joemocode-business
-        - lanzafame
         - parthshah1
         - pyropy
   FIL-B:
@@ -4168,18 +4000,8 @@ teams:
       member:
         - nijoe1
         - rk-rishikesh
-        - snissn
-        - xBalbinus
-        - XORS-eng
   fil-plus-wg:
     create_default_maintainer: false
-    members:
-      maintainer:
-        - dkkapur
-        - Lord-Bach
-      member:
-        - kevzak
-        - raghavrmadya
   filoz-devguild-mentees:
     create_default_maintainer: false
     members:
@@ -4197,7 +4019,6 @@ teams:
         - Kubuxu
         - lucaniz
         - momack2
-        - nicola
         - rjan90
         - SgtPooki
         - wjmelements
@@ -4211,7 +4032,6 @@ teams:
         - anorth
         - dannyob
         - jsoares
-        - lanzafame
         - momack2
         - rvagg
         - TippyFlitsUK
@@ -4219,20 +4039,11 @@ teams:
     create_default_maintainer: false
     members:
       maintainer:
-        - kalambet
         - LesnyRumcajs
       member:
         - akaladarshi
-        - EclesioMeloJunior
   foundation:
     create_default_maintainer: false
-    members:
-      maintainer:
-        - ianconsolata
-        - realChainLife
-      member:
-        - SeedingTrees
-        - vnessasgrt
   FVM Web:
     create_default_maintainer: false
     members:
@@ -4240,16 +4051,12 @@ teams:
         - jennijuju
       member:
         - eshon
-        - lksbrssr
-        - raulk
         - trruckerfling
   fvm-core-devs:
     create_default_maintainer: false
     members:
       member:
         - Kubuxu
-        - raulk
-        - Stebalien
         - ZenGround0
   fvm-crate-owners:
     create_default_maintainer: false
@@ -4267,11 +4074,6 @@ teams:
         - jennijuju
         - magik6k
       member:
-        - fridrik01
-        - hammertoe
-        - parthpathakweb3
-        - raulk
-        - Stebalien
         - trruckerfling
   github-mgmt approvers:
     # Notes:
@@ -4291,10 +4093,6 @@ teams:
         # 1. Long-time Filecoin community member, often helping represent or act on behalf of the implementer community
         # 2. Experienced with GitHub operationally
         - rjan90
-        # Why @Stebalien?
-        # 1. Long-time Filecoin developer with broad awareness and GitHub operational experience.
-        # 2. He has experience working with github-mgmt in other contexts (e.g., ipfs, libp2p, ipld)
-        - Stebalien
         # Why @willscott?
         # 1. Represents another part of the ecosystem: Filecoin Incentive Design Labs
         # 2. He's experienced working with and administering github-mgmt in other organizations (e.g., ipld, ipfs)
@@ -4333,9 +4131,6 @@ teams:
         # 2. She is part of the team rather than just relying on "org.admin" abilities so she sees the @filecoin-project/github-mgmt-stewards team mentions/notifications.
         - jennijuju
       member:
-        # Why @ianconsolata?
-        # 1. Serves as technical projects representative for the Filecoin Foundation.
-        - ianconsolata
         - momack2
         # Why @rjain90?
         # 1. He is a project manager at FilOz.
@@ -4344,17 +4139,12 @@ teams:
     create_default_maintainer: false
     members:
       member:
-        - birdychang
-        - GlacierWalrus
-        - ns4plabs
         - Terryhung
   ipdx:
     create_default_maintainer: false
     members:
       maintainer:
         - galargh
-      member:
-        - laurentsenta
   legal:
     create_default_maintainer: false
   lotus-ci:
@@ -4369,21 +4159,13 @@ teams:
         - BigLep
         - jennijuju
       member:
-        - fridrik01
-        - GlacierWalrus
         - hannahhoward
         - Kubuxu
         - LexLuthr
-        - maciejwitowski
-        - nonsense
-        - raulk
         - rjan90
         - rvagg
-        - snissn
-        - Stebalien
         - tediou5
         - TippyFlitsUK
-        - whyrusleeping
         - willscott
   lotus-maintainers:
     create_default_maintainer: false
@@ -4415,27 +4197,18 @@ teams:
       maintainer:
         # @masterway-admin is listed as a maintainer rather than member because GitHub will automatically make him a maintainer given he is an org.admin above.
         - mastrwayne-admin
-      member:
-        - arden-sead
   Motion:
     create_default_maintainer: false
     members:
       member:
-        - davidd8
         - hannahhoward
-        - LaurenSpiegel
         - willscott
   oni:
     create_default_maintainer: false
     members:
-      maintainer:
-        - raulk
       member:
         - alanshaw
-        - jimpick
         - momack2
-        - nonsense
-        - whyrusleeping
         - willscott
   ozzyhelper:
     create_default_maintainer: false
@@ -4445,34 +4218,23 @@ teams:
   product-biz:
     create_default_maintainer: false
     members:
-      maintainer:
-        - mishmosh
-        - protocolin
       member:
         - cbrocoum
-        - davidad
         - jnthnvctr
         - zixuanzh
   product:
     create_default_maintainer: false
     members:
       member:
-        - dchoi27
-        - dkkapur
         - jnthnvctr
         - ribasushi
   proj-mgmt:
     create_default_maintainer: false
     members:
       member:
-        - davidd8
         - eshon
         - frrist
         - jnthnvctr
-        - mishmosh
-        - protocolin
-        - raulk
-        - whyrusleeping
         - ZenGround0
   proofs-contributors:
     create_default_maintainer: false
@@ -4480,9 +4242,7 @@ teams:
       maintainer:
         - Kubuxu
       member:
-        - cryptonemo
         - marek-foss-neti
-        - nicola
         - rvagg
         - vmx
         - ZenGround0
@@ -4500,33 +4260,22 @@ teams:
   research:
     create_default_maintainer: false
     members:
-      maintainer:
-        - nicola
       member:
         - irenegia
         - jbenet
         - jsoares
         - lucaniz
-        - ninitrava
         - yiannisbot
   Retrieval Market Builders:
     create_default_maintainer: false
     members:
       member:
         - bajtos
-        - geomatrick
-        - joaosa
-        - juliangruber
   saturn:
     create_default_maintainer: false
     members:
-      maintainer:
-        - geomatrick
       member:
-        - aarshkshah1992
-        - AmeanAsad
         - bajtos
-        - DiegoRBaquero
   security-managers:
     # Note: members of this team have read access to all repos per https://docs.github.com/en/organizations/managing-peoples-access-to-your-organization-with-roles/roles-in-an-organization#security-managers
     # Filecoin Foundation team members were added 202408 as part of reducing their org ownership in https://github.com/filecoin-project/github-mgmt/issues/47
@@ -4540,42 +4289,30 @@ teams:
   Sentinel Admin:
     create_default_maintainer: false
     members:
-      maintainer:
-        - birdychang
       member:
         - Terryhung
   Sentinel Operators:
     create_default_maintainer: false
     members:
-      maintainer:
-        - birdychang
       member:
         - Terryhung
   Sentinel:
     create_default_maintainer: false
     members:
-      maintainer:
-        - birdychang
       member:
         - Terryhung
   space-meridian:
     # This team is used for @mentioning, particularly in the service-classes repo.
     create_default_maintainer: false
     members:
-      maintainer:
-        - geomatrick
       member:
         - bajtos
-        - juliangruber
   specs:
     create_default_maintainer: false
     members:
       member:
         - jbenet
-        - mishmosh
         - momack2
-        - nicola
-        - whyrusleeping
         - yiannisbot
         - zixuanzh
   stack-leads:
@@ -4588,19 +4325,14 @@ teams:
         - magik6k
         - relotnek
       member:
-        - androowoo
         - bajtos
         - cbrocoum
         - davidgasquez
         - eshon
-        - figureouter
         - hannahhoward
         - irenegia
         - jbenet
         - jnthnvctr
-        - juliangruber
-        - kkarrancsu
-        - mishmosh
         - momack2
         - rjan90
         - snadrus
@@ -4609,13 +4341,6 @@ teams:
         - zixuanzh
   starling-storage:
     create_default_maintainer: false
-    members:
-      member:
-        - alexandrumatei36
-        - george-haddad
-        - JadTermsani
-        - mishmosh
-        - smooth-operator
   storswift-miner-maintainers:
     create_default_maintainer: false
     members:
@@ -4646,7 +4371,6 @@ teams:
         - jennijuju
         - magik6k
       member:
-        - BlocksOnAChain
         - ZenGround0
   Weaveworks:
     create_default_maintainer: false
@@ -4656,12 +4380,5 @@ teams:
       maintainer:
         - eshon
       member:
-        - andyschwab
-        - dkkapur
-        - emilymvaughan
         - jnthnvctr
-        - mishmosh
         - momack2
-        - nicola
-        - protocolin
-        - vesahc
