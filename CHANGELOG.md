@@ -27,6 +27,7 @@ and this project adheres to [Semantic Versioning](https://semver.org/spec/v2.0.0
 - new args for repositories and branch protection rules
 
 ### Changed
+- Update Members no longer grants or keeps access on an alumni repository (the `alumni-repository` input is removed): outside collaborators selected for cleanup lose every direct grant on non-archived repositories, and alumni are listed in the filecoin-project/alumni README instead
 - Fix, Sync, and reusable Upgrade now use actions/create-github-app-token; Upgrade still accepts its deprecated installation-ID secret for caller compatibility, while scripts and Terraform continue to require their installation-ID secrets
 - plan/apply workflows now publish planned/applied commit, workspace, environment, and rendered terraform plan details to workflow summaries and artifacts
 - manual access report workflow for generating the full access breakdown on demand

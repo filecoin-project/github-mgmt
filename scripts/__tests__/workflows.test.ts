@@ -39,7 +39,7 @@ function workflow(path: string): Workflow {
 }
 
 describe('workflows', () => {
-  it('publishes candidate evidence and passes optional alumni and review inputs without changing access defaults', () => {
+  it('publishes candidate evidence and passes review inputs without changing access defaults', () => {
     const source = YAML.parse(
       readFileSync('../.github/workflows/update-members.yml', 'utf8')
     )
@@ -47,14 +47,9 @@ describe('workflows', () => {
     assert.ok(Object.keys(inputs).length <= 25)
     assert.equal(inputs['public-repo-access'].default, 'retain')
     assert.equal(inputs['organization-membership'].default, 'keep')
-    assert.equal(inputs['alumni-repository'].required, false)
     assert.equal(inputs.subjects.default, 'members')
     const steps = workflow('update-members.yml').jobs.update.steps
     const update = steps.find(step => step.name === 'Update members')!
-    assert.equal(
-      update.env?.ALUMNI_REPOSITORY,
-      "${{ github.event.inputs['alumni-repository'] }}"
-    )
     assert.equal(
       update.env?.REVIEWED_USERS,
       "${{ github.event.inputs['reviewed-users'] }}"
