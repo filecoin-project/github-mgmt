@@ -522,10 +522,10 @@ repositories:
         - eshon
         - jbenet
         - jennijuju
-        - mur-me
       push:
         # 2026-12-17: kept in github-mgmt#267 because we couldn't confirm whether openworklabbot is still needed.
         # Check again in the next inactive-access review (github-mgmt#169).
+        - maksmore
         - openworklabbot
     has_discussions: false
     merge_commit_message: PR_TITLE
@@ -2677,7 +2677,6 @@ repositories:
         - irenegia
         - JAG-UK
         - jnthnvctr
-        - svilenkov
         - ZenGround0
     has_discussions: false
     merge_commit_message: PR_TITLE
