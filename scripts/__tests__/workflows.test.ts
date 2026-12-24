@@ -530,7 +530,12 @@ describe('workflows', () => {
     }
     const api = `gh() {
       case "$*" in
-        'api orgs/example/memberships/alice --jq .state'|'api orgs/example/memberships/carol --jq .state') echo active ;;
+        'api orgs/example/memberships/alice --jq .state')
+          if [[ -n "$CONVERTED_ALICE" && -f "$CONVERTED_ALICE" ]]; then
+            echo 'gh: Not Found (HTTP 404)' >&2; return 1
+          fi
+          echo active ;;
+        'api orgs/example/memberships/carol --jq .state') echo active ;;
         'api orgs/example/memberships/bob --jq .state')
           case "$MEMBERSHIP_STATE" in
             none) echo 'gh: Not Found (HTTP 404)' >&2; return 1 ;;
@@ -538,7 +543,9 @@ describe('workflows', () => {
             *) echo "$MEMBERSHIP_STATE" ;;
           esac ;;
         'api --paginate orgs/example/outside_collaborators --jq .[].login') printf '%s\n' $OUTSIDE ;;
-        'api --method PUT orgs/example/outside_collaborators/alice -F async=false') echo CONVERTED-alice ;;
+        'api --method PUT orgs/example/outside_collaborators/alice -F async=false')
+          if [[ -n "$CONVERTED_ALICE" ]]; then touch "$CONVERTED_ALICE"; fi
+          echo CONVERTED-alice ;;
         'api --method PUT orgs/example/outside_collaborators/bob -F async=false') [[ "$FAIL_BOB" != true ]] || return 1; echo CONVERTED-bob ;;
         'api --method PUT orgs/example/outside_collaborators/carol -F async=false') echo CONVERTED-carol ;;
         *) return 1 ;;
@@ -594,7 +601,12 @@ describe('workflows', () => {
       assert.doesNotMatch(pending.stdout, /CONVERTED/)
       assert.equal(existsSync(env.GITHUB_STEP_SUMMARY), false)
       const denied = spawnSync('bash', [...actionsBash, api + step.run], {
-        env: {...env, MEMBERSHIP_STATE: 'active', FAIL_BOB: 'true'},
+        env: {
+          ...env,
+          MEMBERSHIP_STATE: 'active',
+          FAIL_BOB: 'true',
+          CONVERTED_ALICE: join(dir, 'converted-alice')
+        },
         encoding: 'utf8'
       })
       assert.notEqual(denied.status, 0)
@@ -603,6 +615,26 @@ describe('workflows', () => {
       assert.match(summary, /Converted: alice/)
       assert.match(summary, /Failed: bob.*later users were not attempted/)
       assert.doesNotMatch(summary, /Converted: bob|Converted: carol/)
+      rmSync(env.GITHUB_STEP_SUMMARY)
+      // Retry the same partially completed batch after alice lost her last grant.
+      const grantFreeRetry = execFileSync(
+        'bash',
+        [...actionsBash, api + step.run],
+        {
+          env: {
+            ...env,
+            MEMBERSHIP_STATE: 'active',
+            CONVERTED_ALICE: join(dir, 'converted-alice'),
+            OUTSIDE: ''
+          },
+          encoding: 'utf8'
+        }
+      )
+      assert.equal(grantFreeRetry.trim(), 'CONVERTED-bob\nCONVERTED-carol')
+      assert.match(
+        readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8'),
+        /Skipped: alice \(not a member; no outside collaborator access found\)/
+      )
       rmSync(env.GITHUB_STEP_SUMMARY)
       // A rerun after bob was converted skips bob and converts the rest.
       const rerun = execFileSync('bash', [...actionsBash, api + step.run], {
@@ -619,12 +651,13 @@ describe('workflows', () => {
         env: {...env, MEMBERSHIP_STATE: 'none', OUTSIDE: 'zed'},
         encoding: 'utf8'
       })
-      assert.notEqual(unknown.status, 0)
-      assert.doesNotMatch(unknown.stdout, /CONVERTED/)
+      assert.equal(unknown.status, 0)
+      assert.equal(unknown.stdout.trim(), 'CONVERTED-alice\nCONVERTED-carol')
       assert.match(
-        unknown.stdout,
-        /neither a member nor an outside collaborator/
+        readFileSync(env.GITHUB_STEP_SUMMARY, 'utf8'),
+        /Skipped: bob \(not a member; no outside collaborator access found\)/
       )
+      rmSync(env.GITHUB_STEP_SUMMARY)
       // Any other membership error stops the run instead of reading as "not a member".
       const unavailable = spawnSync('bash', [...actionsBash, api + step.run], {
         env: {...env, MEMBERSHIP_STATE: 'error', OUTSIDE: 'bob'},
@@ -642,7 +675,7 @@ describe('workflows', () => {
             ...env,
             USERNAMES: 'bob',
             MEMBERSHIP_STATE: 'none',
-            OUTSIDE: 'bob'
+            OUTSIDE: ''
           },
           encoding: 'utf8'
         }
