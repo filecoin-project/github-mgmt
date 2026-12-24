@@ -66,10 +66,11 @@ jobs:
           USERNAMES: ${{ steps.validate.outputs.usernames }}
         run: |
           read -r -a usernames <<< "${USERNAMES}"
-          # Users already converted (for example by an earlier, partial run) are
-          # skipped, so rerunning with the same list is safe.
+          # A grant-free conversion leaves no outside collaborator entry. Skip
+          # non-members either way so a partial batch can be retried safely.
           convert=()
           skipped=()
+          without_access=()
           outside=''
           outside_loaded=false
           error="$(mktemp)"
@@ -92,8 +93,8 @@ jobs:
               outside_loaded=true
             fi
             if ! grep -qxF "${username}" <<< "${outside}"; then
-              echo "${username} is neither a member nor an outside collaborator. No members were converted."
-              exit 1
+              without_access+=("${username}")
+              continue
             fi
             skipped+=("${username}")
           done
@@ -109,6 +110,9 @@ jobs:
             echo
             for username in "${skipped[@]}"; do
               echo "- Skipped: ${username} (already an outside collaborator)"
+            done
+            for username in "${without_access[@]}"; do
+              echo "- Skipped: ${username} (not a member; no outside collaborator access found)"
             done
           } >> "$GITHUB_STEP_SUMMARY"
           for username in "${convert[@]}"; do
