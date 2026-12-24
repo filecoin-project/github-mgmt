@@ -30,7 +30,8 @@ async function updatePullRequests(): Promise<void> {
     try {
       const {data: comparison} = await github.client.repos.compareCommits({
         ...context.repo,
-        base: pull.base.sha,
+        // A PR's reported base SHA may lag the current branch tip.
+        base: pull.base.ref,
         head: pull.head.sha
       })
       if (comparison.behind_by === 0) {
